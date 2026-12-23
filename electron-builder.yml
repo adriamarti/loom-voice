@@ -1,0 +1,31 @@
+appId: com.floogic.loomvoice
+productName: LoomVoice
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/**/*
+  - package.json
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!tests/*'
+asarUnpack:
+  - resources/**
+mac:
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  extendInfo:
+    NSMicrophoneUsageDescription: LoomVoice necesita acceso al micrófono para capturar tu voz y traducirla en tiempo real.
+  target:
+    - dmg
+mas:
+  category: public.app-category.productivity
+  hardenedRuntime: false
+  entitlements: build/entitlements.mas.plist
+  entitlementsInherit: build/entitlements.mas.inherit.plist
+  type: distribution
+dmg:
+  artifactName: ${productName}-${version}-${arch}.${ext}

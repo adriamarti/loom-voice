@@ -1,0 +1,149 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  DEFAULT_APP_SETTINGS,
+  type AudioOutputChunk,
+  type RuntimeState,
+  type TranscriptEntry,
+} from '@shared/types';
+import type {
+  TranslationProvider,
+  TranslationProviderCallbacks,
+  TranslationSessionConfig,
+} from '../../src/main/providers/types';
+import {
+  SessionManager,
+  estimateGeminiAudioCostUsd,
+} from '../../src/main/sessionManager';
+
+class MockTranslationProvider implements TranslationProvider {
+  readonly id = 'mock' as const;
+  callbacks: TranslationProviderCallbacks | null = null;
+  lastConfig: TranslationSessionConfig | null = null;
+  sentChunks: Uint8Array[] = [];
+  pausedCount = 0;
+  activityStartCount = 0;
+  activityEndCount = 0;
+  resetCount = 0;
+
+  async connect(
+    config: TranslationSessionConfig,
+    callbacks: TranslationProviderCallbacks
+  ): Promise<void> {
+    this.lastConfig = config;
+    this.callbacks = callbacks;
+    callbacks.onStatusChange('connecting');
+    callbacks.onStatusChange('connected');
+  }
+
+  async disconnect(): Promise<void> {
+    this.callbacks?.onStatusChange('idle');
+  }
+
+  sendAudioChunk(pcm16k: Uint8Array): void {
+    this.sentChunks.push(pcm16k);
+  }
+
+  notifyAudioPaused(): void {
+    this.pausedCount++;
+  }
+
+  signalActivityStart(): void {
+    this.activityStartCount++;
+  }
+
+  signalActivityEnd(): void {
+    this.activityEndCount++;
+  }
+
+  async resetContext(): Promise<void> {
+    this.resetCount++;
+  }
+}
+
+describe('SessionManager integration flow', () => {
+  it('streams audio in translate mode and pauses transmission during bypass/mute', async () => {
+    const provider = new MockTranslationProvider();
+    const states: RuntimeState[] = [];
+    const outputs: AudioOutputChunk[] = [];
+    const transcripts: TranscriptEntry[] = [];
+
+    const manager = new SessionManager(provider, {
+      onStateChanged: (s) => states.push(s),
+      onAudioOutput: (chunk) => outputs.push(chunk),
+      onTranscript: (t) => transcripts.push(t),
+    });
+
+    await manager.connect({ ...DEFAULT_APP_SETTINGS, vadMode: 'auto' });
+    expect(manager.getState().status).toBe('connected');
+    expect(provider.lastConfig?.allowBargeIn).toBe(false);
+
+    // Send input audio while translating
+    manager.handleInputAudioChunk(new Uint8Array(1280));
+    expect(provider.sentChunks).toHaveLength(1);
+
+    // Receive output audio + dual transcripts
+    provider.callbacks?.onAudioOutput({ pcm: new Uint8Array(2400), sampleRate: 24000 });
+    expect(outputs).toHaveLength(1);
+
+    provider.callbacks?.onTranscript({ direction: 'input', text: 'Hola ', isFinal: false });
+    provider.callbacks?.onTranscript({ direction: 'input', text: 'equipo', isFinal: true });
+    provider.callbacks?.onTranscript({ direction: 'output', text: 'Hello team', isFinal: true });
+
+    const history = manager.getTranscriptHistory();
+    expect(history).toHaveLength(2);
+    expect(history[0].text).toBe('Hola equipo');
+    expect(history[1].text).toBe('Hello team');
+
+    // Toggle Bypass: stops forwarding audio to Gemini and suppresses Gemini playback
+    manager.toggleBypass();
+    expect(manager.getState().mode).toBe('bypass');
+    expect(provider.pausedCount).toBe(1);
+
+    manager.handleInputAudioChunk(new Uint8Array(1280));
+    expect(provider.sentChunks).toHaveLength(1);
+
+    provider.callbacks?.onAudioOutput({ pcm: new Uint8Array(2400), sampleRate: 24000 });
+    expect(outputs).toHaveLength(1);
+
+    // Back to translate + Push-to-Talk signals
+    manager.toggleBypass();
+    expect(manager.getState().mode).toBe('translate');
+    manager.startPushToTalk();
+    expect(manager.getState().pttActive).toBe(true);
+    expect(provider.activityStartCount).toBe(1);
+
+    manager.endPushToTalk();
+    expect(manager.getState().pttActive).toBe(false);
+    expect(provider.activityEndCount).toBe(1);
+
+    // Reset context
+    await manager.resetContext();
+    expect(provider.resetCount).toBe(1);
+
+    // Hot-reconfigure language mid-call without dropping session metrics
+    const originalStartedAt = manager.getState().metrics.startedAt;
+    await manager.reconfigure({
+      ...DEFAULT_APP_SETTINGS,
+      vadMode: 'auto',
+      sourceLanguage: 'en',
+      targetLanguage: 'es',
+    });
+    expect(manager.getState().status).toBe('connected');
+    expect(manager.getState().metrics.startedAt).toBe(originalStartedAt);
+    expect(provider.lastConfig?.sourceLanguage).toBe('en');
+    expect(provider.lastConfig?.targetLanguage).toBe('es');
+
+    // Disconnect
+    await manager.disconnect();
+    expect(manager.getState().status).toBe('idle');
+    expect(states.length).toBeGreaterThan(3);
+  });
+
+  it('estimates Gemini audio cost proportionally to input/output duration', () => {
+    // 60 seconds of input (16kHz PCM16) + 60 seconds of output (24kHz PCM16)
+    const cost = estimateGeminiAudioCostUsd(32000 * 60, 48000 * 60);
+    // 1500 input tokens ($0.0045) + 1500 output tokens ($0.018) = $0.0225
+    expect(cost).toBeCloseTo(0.0225, 4);
+    expect(vi.isMockFunction(estimateGeminiAudioCostUsd)).toBe(false);
+  });
+});

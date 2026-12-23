@@ -1,0 +1,88 @@
+import { app } from 'electron';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
+import { dirname, join } from 'path';
+import { normalizeUiLocale } from '@shared/i18n';
+import {
+  DEFAULT_APP_SETTINGS,
+  normalizeLanguageCode,
+  normalizeVoiceName,
+  type AppSettings,
+} from '@shared/types';
+
+export class SettingsStore {
+  private readonly filePath: string;
+  private cache: AppSettings;
+
+  constructor(customPath?: string) {
+    this.filePath = customPath ?? join(app.getPath('userData'), 'loomvoice-settings.json');
+    this.cache = this.load();
+  }
+
+  get(): AppSettings {
+    return {
+      ...this.cache,
+      glossaryTerms: [...this.cache.glossaryTerms],
+      shortcuts: { ...this.cache.shortcuts },
+    };
+  }
+
+  update(patch: Partial<AppSettings>): AppSettings {
+    this.cache = {
+      ...this.cache,
+      ...patch,
+      shortcuts: patch.shortcuts
+        ? { ...this.cache.shortcuts, ...patch.shortcuts }
+        : this.cache.shortcuts,
+      glossaryTerms: patch.glossaryTerms
+        ? patch.glossaryTerms.map((t) => t.trim()).filter(Boolean)
+        : this.cache.glossaryTerms,
+    };
+    this.save();
+    return this.get();
+  }
+
+  private load(): AppSettings {
+    try {
+      if (!existsSync(this.filePath)) {
+        return { ...DEFAULT_APP_SETTINGS };
+      }
+      const raw = readFileSync(this.filePath, 'utf-8');
+      const parsed = JSON.parse(raw) as Partial<AppSettings>;
+      return {
+        ...DEFAULT_APP_SETTINGS,
+        ...parsed,
+        uiLanguage: normalizeUiLocale(parsed.uiLanguage),
+        sourceLanguage: normalizeLanguageCode(
+          parsed.sourceLanguage,
+          DEFAULT_APP_SETTINGS.sourceLanguage
+        ),
+        targetLanguage: normalizeLanguageCode(
+          parsed.targetLanguage,
+          DEFAULT_APP_SETTINGS.targetLanguage
+        ),
+        voiceName: normalizeVoiceName(parsed.voiceName, DEFAULT_APP_SETTINGS.voiceName),
+        shortcuts: {
+          ...DEFAULT_APP_SETTINGS.shortcuts,
+          ...(parsed.shortcuts ?? {}),
+        },
+        glossaryTerms: Array.isArray(parsed.glossaryTerms)
+          ? parsed.glossaryTerms.filter((t): t is string => typeof t === 'string')
+          : [],
+      };
+    } catch {
+      return { ...DEFAULT_APP_SETTINGS };
+    }
+  }
+
+  private save(): void {
+    try {
+      const dir = dirname(this.filePath);
+      if (!existsSync(dir)) {
+        mkdirSync(dir, { recursive: true });
+      }
+      writeFileSync(this.filePath, JSON.stringify(this.cache, null, 2), 'utf-8');
+    } catch (err) {
+      console.error('[SettingsStore] Failed to persist settings:', err);
+    }
+  }
+}

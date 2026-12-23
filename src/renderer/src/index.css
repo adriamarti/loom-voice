@@ -1,0 +1,23 @@
+/* Global injection target for StyleX compiled CSS + Electron macOS window drag regions */
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body.overlay-body {
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+
+.electron-drag {
+  -webkit-app-region: drag;
+}
+
+.electron-no-drag {
+  -webkit-app-region: no-drag;
+}
