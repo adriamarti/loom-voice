@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import {
-  Alert,
   Badge,
   Button,
   Card,
@@ -19,8 +18,9 @@ import { colors } from '@floogic/ui/tokens/colors.stylex';
 import { shape } from '@floogic/ui/tokens/shape.stylex';
 import { spacing } from '@floogic/ui/tokens/spacing.stylex';
 import {
-  AlertTriangle,
   AudioWaveform,
+  Cpu,
+  ExternalLink,
   HelpCircle,
   KeyRound,
   Mic,
@@ -75,6 +75,41 @@ const styles = stylex.create({
   },
   keyInputWrap: {
     flex: 1,
+  },
+  providerRow: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.space4,
+  },
+  providerSelectWrap: {
+    minWidth: '280px',
+  },
+  providerDisabledItem: {
+    opacity: 0.55,
+    cursor: 'not-allowed',
+  },
+  noKeyNotice: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.space3,
+    marginTop: spacing.space3,
+    paddingTop: spacing.space2,
+    paddingBottom: spacing.space2,
+    paddingLeft: spacing.space3,
+    paddingRight: spacing.space3,
+    borderRadius: shape.radiusMd,
+    backgroundColor: colors.fillWarningWeak,
+  },
+  noKeyNoticeText: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.space05,
+    minWidth: 0,
+  },
+  noKeyNoticeAction: {
+    flexShrink: 0,
   },
   settingBox: {
     display: 'flex',
@@ -377,15 +412,49 @@ export const GeminiSettings: React.FC<GeminiSettingsProps> = ({
 
   return (
     <div {...stylex.props(styles.stack)}>
-      <Alert tone="warning" layout="horizontal">
-        <Alert.Icon>
-          <AlertTriangle size={18} />
-        </Alert.Icon>
-        <Alert.Content>
-          <Alert.Heading>{t('translator.geminiOnly.title')}</Alert.Heading>
-          <Alert.Description>{t('translator.geminiOnly.desc')}</Alert.Description>
-        </Alert.Content>
-      </Alert>
+      <Card>
+        <Card.Content>
+          <div {...stylex.props(styles.providerRow)}>
+            <div {...stylex.props(styles.settingText)}>
+              <div {...stylex.props(styles.titleGroup)}>
+                <Cpu size={18} />
+                <Card.Heading>{t('translator.providerTitle')}</Card.Heading>
+              </div>
+              <Card.Description>{t('translator.providerDesc')}</Card.Description>
+            </div>
+            <div {...stylex.props(styles.providerSelectWrap)}>
+              <Select value="gemini" onValueChange={() => {}}>
+                <Select.Label>{t('translator.providerLabel')}</Select.Label>
+                <Select.Trigger />
+                <Select.Content>
+                  <Select.Item value="gemini">Google Gemini Live</Select.Item>
+                  <Select.Item
+                    value="openai"
+                    disabled
+                    stylex={styles.providerDisabledItem}
+                  >
+                    {`OpenAI Realtime API (${t('translator.comingSoon')})`}
+                  </Select.Item>
+                  <Select.Item
+                    value="deepgram_elevenlabs"
+                    disabled
+                    stylex={styles.providerDisabledItem}
+                  >
+                    {`Deepgram + ElevenLabs (${t('translator.comingSoon')})`}
+                  </Select.Item>
+                  <Select.Item
+                    value="azure_speech"
+                    disabled
+                    stylex={styles.providerDisabledItem}
+                  >
+                    {`Azure AI Speech (${t('translator.comingSoon')})`}
+                  </Select.Item>
+                </Select.Content>
+              </Select>
+            </div>
+          </div>
+        </Card.Content>
+      </Card>
 
       <Card>
         <Card.Content>
@@ -404,6 +473,35 @@ export const GeminiSettings: React.FC<GeminiSettingsProps> = ({
             </Badge>
           </div>
           <Card.Description>{t('gemini.credentialsDesc')}</Card.Description>
+
+          {!hasApiKey && (
+            <div {...stylex.props(styles.noKeyNotice)}>
+              <div {...stylex.props(styles.noKeyNoticeText)}>
+                <Typography variant="bodySm" color="warning" weight="medium">
+                  {t('alert.noApiKey.title')}
+                </Typography>
+                <Typography variant="bodySm" color="weak">
+                  {t('alert.noApiKey.desc')}
+                </Typography>
+              </div>
+              <div {...stylex.props(styles.noKeyNoticeAction)}>
+                <Button
+                  size="small"
+                  variant="secondary"
+                  onClick={() =>
+                    void window.loomVoice.openExternal(
+                      'https://aistudio.google.com/api-keys'
+                    )
+                  }
+                >
+                  <Button.Icon>
+                    <ExternalLink size={14} />
+                  </Button.Icon>
+                  <Button.Label>{t('alert.noApiKey.getBtn')}</Button.Label>
+                </Button>
+              </div>
+            </div>
+          )}
 
           <Divider stylex={styles.dividerSpace} />
 

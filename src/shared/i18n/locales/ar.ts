@@ -16,7 +16,7 @@ export const ar: TranslationDictionary = {
     'فعّل إذن الميكروفون لتطبيق LoomVoice في إعدادات النظام ← الخصوصية والأمان ← الميكروفون.',
   'alert.noApiKey.title': 'أضف مفتاح Gemini API لبدء الترجمة',
   'alert.noApiKey.desc':
-    'يمكنك اختبار توجيه الصوت (تجاوز إلى BlackHole) بدون مفتاح، أو إدخال مفتاح Google AI Studio في تبويب «إعدادات المترجم».',
+    'يمكنك اختبار توجيه الصوت (تجاوز إلى BlackHole) بدون مفتاح، أو إنشاء مفتاح API في Google AI Studio ولصقه أدناه.',
   'alert.noApiKey.enterBtn': 'إدخال مفتاح API',
   'alert.noApiKey.getBtn': 'الحصول على مفتاح API',
   'alert.error.title': 'تم اكتشاف مشكلة',
@@ -87,9 +87,11 @@ export const ar: TranslationDictionary = {
   'app.uiLanguageDesc':
     'اختر لغة القوائم وعناصر التحكم والنافذة العائمة في LoomVoice (منفصلة عن لغات الترجمة).',
   'app.uiLanguageLabel': 'لغة التطبيق',
-  'translator.geminiOnly.title': 'يتوفر حاليًا Google Gemini فقط',
-  'translator.geminiOnly.desc':
-    'يدعم LoomVoice حاليًا نماذج Gemini Live فقط. سنضيف دعمًا لمزيد من المزوّدين والنماذج في التحديثات القادمة.',
+  'translator.providerTitle': 'مزوّد الترجمة',
+  'translator.providerDesc':
+    'اختر محرك الذكاء الاصطناعي للترجمة الصوتية الفورية. سيتم تفعيل المزيد من المزوّدين في التحديثات القادمة.',
+  'translator.providerLabel': 'المزوّد النشط',
+  'translator.comingSoon': 'قريبًا',
   'gemini.credentialsTitle': 'بيانات Gemini API (سلسلة مفاتيح macOS)',
   'gemini.keySaved': 'المفتاح محفوظ',
   'gemini.noKey': 'لا يوجد مفتاح API',

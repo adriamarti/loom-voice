@@ -1,4 +1,8 @@
-/* Global injection target for StyleX compiled CSS + Electron macOS window drag regions */
+/* Global styles for LoomVoice Electron macOS app (Obsidian Studio) */
+
+:root {
+  color-scheme: dark;
+}
 
 html,
 body,
@@ -6,9 +10,14 @@ body,
   height: 100%;
   margin: 0;
   padding: 0;
+  background-color: #09090b;
+  color: rgba(245, 245, 248, 0.96);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-body.overlay-body {
+body.overlay-body,
+body.overlay-body #root {
   background: transparent;
   overflow: hidden;
   user-select: none;
@@ -20,4 +29,83 @@ body.overlay-body {
 
 .electron-no-drag {
   -webkit-app-region: no-drag;
+}
+
+/* Signature LoomVoice solar-gold -> tangerine -> coral gradient CTA */
+.lv-connect-gradient {
+  background: linear-gradient(120deg, #ffd43b 0%, #ff9234 52%, #ef4b78 100%) !important;
+  color: #09090b !important;
+  border-color: transparent !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 18px -6px rgba(255, 146, 52, 0.55);
+}
+
+.lv-connect-gradient:hover {
+  filter: brightness(1.06);
+}
+
+.lv-connect-gradient > span:first-child {
+  background: rgba(9, 9, 11, 0.14) !important;
+  color: #09090b !important;
+}
+
+/* Signature LoomVoice solar-coral active tab underline */
+[role="tablist"] [role="tab"][data-state="active"] {
+  position: relative;
+  color: rgba(245, 245, 248, 0.98) !important;
+}
+
+[role="tablist"] [role="tab"][data-state="active"]::after {
+  content: '';
+  position: absolute;
+  inset-inline: 2px;
+  inset-block-end: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffd43b 0%, #ff9234 55%, #ef4b78 100%);
+}
+
+/* Subtle top live-session acoustic hairline glow */
+.lv-live-accent-bar {
+  position: relative;
+}
+
+.lv-live-accent-bar::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent 0%, #ffd43b 25%, #ff9234 50%, #ef4b78 75%, transparent 100%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* Refined Obsidian Floating HUD glass surface */
+.lv-overlay-glass {
+  background: rgba(14, 14, 18, 0.88) !important;
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+}
+
+/* Subtle dark macOS scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+  background-clip: padding-box;
 }

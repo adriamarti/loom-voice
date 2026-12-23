@@ -16,7 +16,7 @@ export const it: TranslationDictionary = {
     'Abilita il permesso del microfono per LoomVoice in Impostazioni di Sistema → Privacy e sicurezza → Microfono.',
   'alert.noApiKey.title': 'Configura la tua API Key di Gemini per tradurre',
   'alert.noApiKey.desc':
-    'Puoi testare il routing audio (Bypass su BlackHole) senza chiave, oppure inserire la tua API Key di Google AI Studio nella scheda «Traduttore».',
+    'Puoi testare il routing audio (Bypass su BlackHole) senza chiave, oppure generare una API Key su Google AI Studio e incollarla qui sotto.',
   'alert.noApiKey.enterBtn': 'Inserisci API Key',
   'alert.noApiKey.getBtn': 'Ottieni API Key',
   'alert.error.title': 'Problema rilevato',
@@ -88,9 +88,11 @@ export const it: TranslationDictionary = {
   'app.uiLanguageDesc':
     'Scegli la lingua dei menu, dei controlli e dell’overlay di LoomVoice (indipendente dalle lingue di traduzione).',
   'app.uiLanguageLabel': 'Lingua dell’app',
-  'translator.geminiOnly.title': 'Al momento è disponibile solo Google Gemini',
-  'translator.geminiOnly.desc':
-    'LoomVoice supporta attualmente solo i modelli Gemini Live. In futuri aggiornamenti aggiungeremo il supporto per altri provider e modelli.',
+  'translator.providerTitle': 'Provider di traduzione',
+  'translator.providerDesc':
+    'Scegli il motore IA per la traduzione vocale in tempo reale. Altri provider verranno abilitati nei prossimi aggiornamenti.',
+  'translator.providerLabel': 'Provider attivo',
+  'translator.comingSoon': 'Prossimamente',
   'gemini.credentialsTitle': 'Credenziali Gemini API (Portachiavi macOS)',
   'gemini.keySaved': 'Chiave salvata',
   'gemini.noKey': 'Nessuna API Key',

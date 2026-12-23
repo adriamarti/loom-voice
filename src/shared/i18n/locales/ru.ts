@@ -16,7 +16,7 @@ export const ru: TranslationDictionary = {
     'Разрешите доступ к микрофону для LoomVoice в Системных настройках → Конфиденциальность и безопасность → Микрофон.',
   'alert.noApiKey.title': 'Укажите API-ключ Gemini для перевода',
   'alert.noApiKey.desc':
-    'Вы можете проверить маршрутизацию звука (Bypass в BlackHole) без ключа или ввести ключ Google AI Studio во вкладке «Настройки переводчика».',
+    'Вы можете проверить маршрутизацию звука (Bypass в BlackHole) без ключа или создать API-ключ в Google AI Studio и вставить его ниже.',
   'alert.noApiKey.enterBtn': 'Ввести API-ключ',
   'alert.noApiKey.getBtn': 'Получить API-ключ',
   'alert.error.title': 'Обнаружена проблема',
@@ -88,9 +88,11 @@ export const ru: TranslationDictionary = {
   'app.uiLanguageDesc':
     'Выберите язык меню, элементов управления и оверлея LoomVoice (независимо от языков перевода).',
   'app.uiLanguageLabel': 'Язык приложения',
-  'translator.geminiOnly.title': 'Сейчас доступен только Google Gemini',
-  'translator.geminiOnly.desc':
-    'На данный момент LoomVoice поддерживает только модели Gemini Live. Поддержка других провайдеров и моделей появится в будущих обновлениях.',
+  'translator.providerTitle': 'Провайдер перевода',
+  'translator.providerDesc':
+    'Выберите ИИ-движок для синхронного голосового перевода. Новые провайдеры появятся в будущих обновлениях.',
+  'translator.providerLabel': 'Активный провайдер',
+  'translator.comingSoon': 'Скоро',
   'gemini.credentialsTitle': 'Учётные данные Gemini API (Связка ключей macOS)',
   'gemini.keySaved': 'Ключ сохранён',
   'gemini.noKey': 'Нет API-ключа',

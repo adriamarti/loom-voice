@@ -1,4 +1,4 @@
-import { BrowserWindow, nativeTheme, shell } from 'electron';
+import { BrowserWindow, shell } from 'electron';
 import { join } from 'path';
 
 export function createMainWindow(): BrowserWindow {
@@ -11,7 +11,7 @@ export function createMainWindow(): BrowserWindow {
     title: 'LoomVoice',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     trafficLightPosition: process.platform === 'darwin' ? { x: 16, y: 22 } : undefined,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#161412' : '#FAF9F5',
+    backgroundColor: '#09090B',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,

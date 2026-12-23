@@ -9,21 +9,26 @@ import { spacing } from '@floogic/ui/tokens/spacing.stylex';
 import { Languages, MicOff, PhoneForwarded, X } from 'lucide-react';
 import type { UiLocale } from '@shared/i18n';
 import type { AudioMode, RuntimeState, TranscriptEntry } from '@shared/types';
+import { LoomVoiceLogo } from '../components/LoomVoiceLogo';
 import { useLocaleHelper } from '../i18n/useI18n';
 
 const styles = stylex.create({
   wrapper: {
     height: '100%',
-    padding: spacing.space2,
+    padding: spacing.space15,
     display: 'flex',
     flexDirection: 'column',
   },
   hud: {
     flex: 1,
+    minHeight: 0,
     display: 'flex',
     flexDirection: 'column',
-    gap: spacing.space2,
-    padding: spacing.space3,
+    gap: spacing.space15,
+    paddingTop: spacing.space2,
+    paddingBottom: spacing.space2,
+    paddingLeft: spacing.space3,
+    paddingRight: spacing.space3,
     borderRadius: shape.radiusLg,
     backgroundColor: colors.backgroundOverlay,
     borderWidth: borders.hairline,
@@ -33,6 +38,7 @@ const styles = stylex.create({
     overflow: 'hidden',
   },
   topBar: {
+    flexShrink: 0,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -50,10 +56,11 @@ const styles = stylex.create({
   },
   lines: {
     flex: 1,
+    minHeight: 0,
     display: 'flex',
     flexDirection: 'column',
-    justifyContent: 'center',
-    gap: spacing.space2,
+    justifyContent: 'flex-start',
+    gap: spacing.space15,
     overflowY: 'auto',
   },
   lineCard: {
@@ -66,6 +73,9 @@ const styles = stylex.create({
     borderWidth: borders.hairline,
     borderStyle: 'solid',
     borderColor: colors.strokeWeak,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
   },
   outputLineCard: {
     backgroundColor: colors.fillBrandWeak,
@@ -119,18 +129,39 @@ export const OverlayView: React.FC = () => {
         ? { tone: 'information' as const, label: t('overlay.modeBypass') }
         : { tone: 'error' as const, label: t('overlay.modeMuted') };
 
+  const hudProps = stylex.props(styles.hud);
+  const topBarProps = stylex.props(styles.topBar);
+  const controlsProps = stylex.props(styles.controls);
+  const isLiveTranslating = isConnected && mode === 'translate';
+
   return (
     <div {...stylex.props(styles.wrapper)}>
-      <div {...stylex.props(styles.hud)}>
-        <div className="electron-drag" {...stylex.props(styles.topBar)}>
+      <div
+        {...hudProps}
+        className={[
+          hudProps.className,
+          'lv-overlay-glass',
+          isLiveTranslating ? 'lv-live-accent-bar' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        <div
+          {...topBarProps}
+          className={['electron-drag', topBarProps.className].filter(Boolean).join(' ')}
+        >
           <div {...stylex.props(styles.leftStatus)}>
+            <LoomVoiceLogo size={18} />
             <BadgeDot status={isConnected ? 'online' : 'offline'} />
             <Badge tone={modeBadge.tone}>
               <Badge.Label>{modeBadge.label}</Badge.Label>
             </Badge>
           </div>
 
-          <div className="electron-no-drag" {...stylex.props(styles.controls)}>
+          <div
+            {...controlsProps}
+            className={['electron-no-drag', controlsProps.className].filter(Boolean).join(' ')}
+          >
             <IconButton
               aria-label={t('overlay.ariaTranslate')}
               size="small"
@@ -184,7 +215,7 @@ export const OverlayView: React.FC = () => {
             <Typography variant="captionSm" color="brand">
               {t('overlay.sentLabel')}
             </Typography>
-            <Typography variant="bodyMd" color="strong">
+            <Typography variant="bodySm" color="strong">
               {latestOutput?.text ?? t('overlay.waitingTranslation')}
             </Typography>
           </div>
