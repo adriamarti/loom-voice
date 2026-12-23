@@ -16,7 +16,7 @@ export const hi: TranslationDictionary = {
     'macOS सिस्टम सेटिंग्स → गोपनीयता और सुरक्षा → माइक्रोफ़ोन में LoomVoice के लिए अनुमति चालू करें।',
   'alert.noApiKey.title': 'अनुवाद के लिए अपनी Gemini API Key जोड़ें',
   'alert.noApiKey.desc':
-    'आप बिना कुंजी के ऑडियो रूटिंग (BlackHole बायपास) टेस्ट कर सकते हैं, या «अनुवादक सेटिंग्स» टैब में अपनी Google AI Studio API Key दर्ज करें।',
+    'आप बिना कुंजी के ऑडियो रूटिंग (BlackHole बायपास) टेस्ट कर सकते हैं, या Google AI Studio में API Key बनाकर नीचे पेस्ट करें।',
   'alert.noApiKey.enterBtn': 'API Key दर्ज करें',
   'alert.noApiKey.getBtn': 'API Key प्राप्त करें',
   'alert.error.title': 'समस्या मिली',
@@ -88,9 +88,11 @@ export const hi: TranslationDictionary = {
   'app.uiLanguageDesc':
     'LoomVoice के मेनू, कंट्रोल और ओवरले की भाषा चुनें (अनुवाद भाषाओं से स्वतंत्र)।',
   'app.uiLanguageLabel': 'ऐप भाषा',
-  'translator.geminiOnly.title': 'फ़िलहाल केवल Google Gemini उपलब्ध है',
-  'translator.geminiOnly.desc':
-    'LoomVoice अभी केवल Gemini Live मॉडल को सपोर्ट करता है। भविष्य के अपडेट में हम और भी AI मॉडल व प्रदाता जोड़ेंगे।',
+  'translator.providerTitle': 'अनुवाद प्रदाता',
+  'translator.providerDesc':
+    'रियल-टाइम वॉइस अनुवाद के लिए AI इंजन चुनें। भविष्य के अपडेट में और प्रदाता जोड़े जाएंगे।',
+  'translator.providerLabel': 'सक्रिय प्रदाता',
+  'translator.comingSoon': 'जल्द आ रहा है',
   'gemini.credentialsTitle': 'Gemini API क्रेडेंशियल (macOS Keychain)',
   'gemini.keySaved': 'कुंजी सहेजी गई',
   'gemini.noKey': 'कोई API Key नहीं',

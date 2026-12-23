@@ -22,10 +22,7 @@ import {
   Activity,
   AlertCircle,
   ArrowLeftRight,
-  AudioLines,
   BookOpen,
-  ExternalLink,
-  KeyRound,
   Languages,
   Mic,
   MicOff,
@@ -43,6 +40,7 @@ import { AppSettings } from '../components/AppSettings';
 import { AudioDeviceSelector } from '../components/AudioDeviceSelector';
 import { GeminiSettings } from '../components/GeminiSettings';
 import { GlossaryEditor } from '../components/GlossaryEditor';
+import { LoomVoiceLogo } from '../components/LoomVoiceLogo';
 import { TranscriptFeed } from '../components/TranscriptFeed';
 import { useI18n } from '../i18n/useI18n';
 import { useAppStore } from '../store/useAppStore';
@@ -85,6 +83,7 @@ const styles = stylex.create({
   },
   brandTitle: {
     lineHeight: '1',
+    letterSpacing: '-0.025em',
   },
   headerActions: {
     display: 'flex',
@@ -495,20 +494,31 @@ export const DashboardView: React.FC = () => {
           ? 'busy'
           : 'offline';
 
+  const chromeProps = stylex.props(
+    styles.staticChrome,
+    isSessionActive && styles.staticChromeLive
+  );
+  const titlebarProps = stylex.props(styles.titlebar);
+  const headerActionsProps = stylex.props(styles.headerActions);
+
   return (
     <Tooltip.Provider delayDuration={180}>
       <div {...stylex.props(styles.shell)}>
         <Tabs value={activeTab} onValueChange={setActiveTab} stylex={styles.tabsRoot}>
           {/* Static High-Contrast Top Chrome: Titlebar + Live Control Dock + Navigation Tabs */}
           <div
-            {...stylex.props(
-              styles.staticChrome,
-              isSessionActive && styles.staticChromeLive
-            )}
+            {...chromeProps}
+            className={[chromeProps.className, isSessionActive ? 'lv-live-accent-bar' : '']
+              .filter(Boolean)
+              .join(' ')}
           >
-            <header className="electron-drag" dir="ltr" {...stylex.props(styles.titlebar)}>
+            <header
+              {...titlebarProps}
+              dir="ltr"
+              className={['electron-drag', titlebarProps.className].filter(Boolean).join(' ')}
+            >
               <div {...stylex.props(styles.brandGroup)}>
-                <AudioLines size={17} />
+                <LoomVoiceLogo size={24} />
                 <Typography variant="h4" stylex={styles.brandTitle}>
                   LoomVoice
                 </Typography>
@@ -518,7 +528,12 @@ export const DashboardView: React.FC = () => {
                 </Badge>
               </div>
 
-              <div className="electron-no-drag" {...stylex.props(styles.headerActions)}>
+              <div
+                {...headerActionsProps}
+                className={['electron-no-drag', headerActionsProps.className]
+                  .filter(Boolean)
+                  .join(' ')}
+              >
                 <Button
                   variant="secondary"
                   stylex={styles.headerButton}
@@ -537,11 +552,12 @@ export const DashboardView: React.FC = () => {
                 <Button
                   variant="primary"
                   tone={isSessionActive ? 'destructive' : 'brand'}
+                  className={!isSessionActive ? 'lv-connect-gradient' : undefined}
                   stylex={styles.headerButton}
                   onClick={() => void handleToggleConnect()}
                 >
                   <Button.Icon>
-                    <Power size={15} />
+                    {isSessionActive ? <Power size={15} /> : <Languages size={15} />}
                   </Button.Icon>
                   <Button.Label>
                     {isSessionActive ? t('header.disconnect') : t('header.connect')}
@@ -750,6 +766,14 @@ export const DashboardView: React.FC = () => {
                     <Sparkles size={14} />
                   </Tabs.Icon>
                   <Tabs.Label>{t('tabs.translator')}</Tabs.Label>
+                  {!runtime.hasApiKey && (
+                    <BadgeDot
+                      status="away"
+                      size="small"
+                      aria-label={t('gemini.noKey')}
+                      title={t('alert.noApiKey.title')}
+                    />
+                  )}
                 </Tabs.Item>
                 <Tabs.Item value="glossary">
                   <Tabs.Icon>
@@ -780,41 +804,6 @@ export const DashboardView: React.FC = () => {
                   <Alert.Content>
                     <Alert.Heading>{t('alert.micDenied.title')}</Alert.Heading>
                     <Alert.Description>{t('alert.micDenied.desc')}</Alert.Description>
-                  </Alert.Content>
-                </Alert>
-              )}
-
-              {!runtime.hasApiKey && (
-                <Alert tone="warning" layout="horizontal">
-                  <Alert.Icon>
-                    <KeyRound size={18} />
-                  </Alert.Icon>
-                  <Alert.Content>
-                    <Alert.Heading>{t('alert.noApiKey.title')}</Alert.Heading>
-                    <Alert.Description>{t('alert.noApiKey.desc')}</Alert.Description>
-                    <Alert.Actions>
-                      <Button
-                        variant="primary"
-                        tone="neutral"
-                        onClick={() => setActiveTab('translator')}
-                      >
-                        <Button.Icon>
-                          <KeyRound size={15} />
-                        </Button.Icon>
-                        <Button.Label>{t('alert.noApiKey.enterBtn')}</Button.Label>
-                      </Button>
-                      <Button
-                        variant="tertiary"
-                        onClick={() =>
-                          void window.loomVoice.openExternal('https://aistudio.google.com/apikey')
-                        }
-                      >
-                        <Button.Icon>
-                          <ExternalLink size={15} />
-                        </Button.Icon>
-                        <Button.Label>{t('alert.noApiKey.getBtn')}</Button.Label>
-                      </Button>
-                    </Alert.Actions>
                   </Alert.Content>
                 </Alert>
               )}

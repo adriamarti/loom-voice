@@ -16,7 +16,7 @@ export const de: TranslationDictionary = {
     'Aktiviere den Mikrofonzugriff für LoomVoice unter Systemeinstellungen → Datenschutz & Sicherheit → Mikrofon.',
   'alert.noApiKey.title': 'Gemini API-Schlüssel zum Übersetzen einrichten',
   'alert.noApiKey.desc':
-    'Du kannst das Audio-Routing (Bypass an BlackHole) ohne Schlüssel testen oder deinen Google AI Studio API-Schlüssel im Tab „Übersetzer“ eingeben.',
+    'Du kannst das Audio-Routing (Bypass an BlackHole) ohne Schlüssel testen oder einen Google AI Studio API-Schlüssel erstellen und unten einfügen.',
   'alert.noApiKey.enterBtn': 'API-Schlüssel eingeben',
   'alert.noApiKey.getBtn': 'API-Schlüssel holen',
   'alert.error.title': 'Problem erkannt',
@@ -88,9 +88,11 @@ export const de: TranslationDictionary = {
   'app.uiLanguageDesc':
     'Wähle die Sprache für Menüs, Steuerelemente und Overlay von LoomVoice (unabhängig von den Übersetzungssprachen).',
   'app.uiLanguageLabel': 'App-Sprache',
-  'translator.geminiOnly.title': 'Derzeit ist nur Google Gemini verfügbar',
-  'translator.geminiOnly.desc':
-    'LoomVoice unterstützt aktuell ausschließlich Gemini Live-Modelle. Weitere KI-Anbieter und Modelle folgen in zukünftigen Updates.',
+  'translator.providerTitle': 'Übersetzungsanbieter',
+  'translator.providerDesc':
+    'Wähle die KI-Engine für Echtzeit-Sprachübersetzung. Weitere Anbieter werden in zukünftigen Updates freigeschaltet.',
+  'translator.providerLabel': 'Aktiver Anbieter',
+  'translator.comingSoon': 'Demnächst',
   'gemini.credentialsTitle': 'Gemini API-Zugangsdaten (macOS-Schlüsselbund)',
   'gemini.keySaved': 'Schlüssel gespeichert',
   'gemini.noKey': 'Kein API-Schlüssel',

@@ -34,7 +34,7 @@ export default defineConfig({
       stylex.vite({
         dev: false,
         treeshakeCompensation: false,
-        useCSSLayers: true,
+        useCSSLayers: false,
         unstable_moduleResolution: {
           type: 'commonJS',
           rootDir: __dirname,

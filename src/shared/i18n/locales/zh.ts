@@ -16,7 +16,7 @@ export const zh: TranslationDictionary = {
     '请在 macOS「系统设置 → 隐私与安全性 → 麦克风」中为 LoomVoice 开启麦克风权限。',
   'alert.noApiKey.title': '配置您的 Gemini API Key 以开始翻译',
   'alert.noApiKey.desc':
-    '无需密钥即可测试音频路由（直通至 BlackHole），或在「翻译设置」标签页输入您的 Google AI Studio API Key。',
+    '无需密钥即可测试音频路由（直通至 BlackHole），或在 Google AI Studio 创建 API Key 后粘贴到下方。',
   'alert.noApiKey.enterBtn': '输入 API Key',
   'alert.noApiKey.getBtn': '获取 API Key',
   'alert.error.title': '检测到异常',
@@ -87,9 +87,11 @@ export const zh: TranslationDictionary = {
   'app.uiLanguageDesc':
     '选择 LoomVoice 菜单、控件和悬浮窗的显示语言（独立于语音翻译语言对）。',
   'app.uiLanguageLabel': '应用语言',
-  'translator.geminiOnly.title': '目前仅支持 Google Gemini',
-  'translator.geminiOnly.desc':
-    'LoomVoice 当前仅提供 Gemini Live 模型。未来更新中将会陆续接入更多 AI 服务商与模型。',
+  'translator.providerTitle': '翻译服务提供商',
+  'translator.providerDesc':
+    '选择用于实时语音同传的 AI 引擎。未来更新中将陆续开放更多服务商。',
+  'translator.providerLabel': '当前服务商',
+  'translator.comingSoon': '即将推出',
   'gemini.credentialsTitle': 'Gemini API 凭据（macOS 钥匙串）',
   'gemini.keySaved': '密钥已保存',
   'gemini.noKey': '未配置密钥',

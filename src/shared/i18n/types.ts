@@ -116,8 +116,10 @@ export interface TranslationDictionary {
   'app.uiLanguageTitle': string;
   'app.uiLanguageDesc': string;
   'app.uiLanguageLabel': string;
-  'translator.geminiOnly.title': string;
-  'translator.geminiOnly.desc': string;
+  'translator.providerTitle': string;
+  'translator.providerDesc': string;
+  'translator.providerLabel': string;
+  'translator.comingSoon': string;
   'gemini.credentialsTitle': string;
   'gemini.keySaved': string;
   'gemini.noKey': string;

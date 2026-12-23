@@ -31,7 +31,7 @@ Real-time macOS voice translator for live meetings (Google Meet, Microsoft Teams
    ```bash
    brew install blackhole-2ch
    ```
-3. A **Google AI Studio API Key** ([get one here](https://aistudio.google.com/apikey))
+3. A **Google AI Studio API Key** ([get one here](https://aistudio.google.com/api-keys))
 
 ## Getting Started
 
