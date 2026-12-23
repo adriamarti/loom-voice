@@ -3967,9 +3967,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"loomvoice@workspace:.":
+"loom-voice@workspace:.":
   version: 0.0.0-use.local
-  resolution: "loomvoice@workspace:."
+  resolution: "loom-voice@workspace:."
   dependencies:
     "@floogic/ui": "npm:^0.3.1"
     "@google/genai": "npm:^1.0.0"

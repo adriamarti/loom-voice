@@ -130,7 +130,7 @@ async function main() {
 
     process.stdout.write(`⏳ Generando ${voice.id}... `);
     const { pcm, sampleRate, model } = await generateVoice(ai, voice);
-    const wavPath = join(tmpdir(), `loomvoice-${voice.id.toLowerCase()}-${Date.now()}.wav`);
+    const wavPath = join(tmpdir(), `loom-voice-${voice.id.toLowerCase()}-${Date.now()}.wav`);
 
     try {
       writeFileSync(wavPath, pcm16ToWavBuffer(pcm, sampleRate));

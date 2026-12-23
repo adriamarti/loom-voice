@@ -14,7 +14,7 @@ export class SettingsStore {
   private cache: AppSettings;
 
   constructor(customPath?: string) {
-    this.filePath = customPath ?? join(app.getPath('userData'), 'loomvoice-settings.json');
+    this.filePath = customPath ?? join(app.getPath('userData'), 'loom-voice-settings.json');
     this.cache = this.load();
   }
 

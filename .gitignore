@@ -16,6 +16,6 @@ dist
 *.p12
 *.key
 gemini-key.json
-loomvoice-settings.json
+loom-voice-settings.json
 polyglot-settings.json
 coverage

@@ -6,7 +6,7 @@ import type { AudioDeviceInfo } from '@shared/types';
  * requires zero changes in AudioEngine or UI.
  */
 const RECOMMENDED_VIRTUAL_PATTERNS = [
-  /loomvoice\s*virtual/i,
+  /loom[-\s]?voice\s*virtual/i,
   /blackhole\s*2ch/i,
   /blackhole/i,
 ];

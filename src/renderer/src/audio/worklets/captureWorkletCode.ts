@@ -75,5 +75,5 @@ class LoomVoiceCaptureProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('loomvoice-capture-processor', LoomVoiceCaptureProcessor);
+registerProcessor('loom-voice-capture-processor', LoomVoiceCaptureProcessor);
 `;

@@ -92,5 +92,5 @@ class LoomVoicePlaybackProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('loomvoice-playback-processor', LoomVoicePlaybackProcessor);
+registerProcessor('loom-voice-playback-processor', LoomVoicePlaybackProcessor);
 `;

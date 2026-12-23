@@ -112,11 +112,11 @@ export class AudioEngine {
       this.micSource = this.virtualCtx.createMediaStreamSource(this.micStream);
       this.captureNode = new AudioWorkletNode(
         this.virtualCtx,
-        'loomvoice-capture-processor'
+        'loom-voice-capture-processor'
       );
       this.virtualPlaybackNode = new AudioWorkletNode(
         this.virtualCtx,
-        'loomvoice-playback-processor',
+        'loom-voice-playback-processor',
         {
           numberOfInputs: 0,
           numberOfOutputs: 1,
@@ -322,7 +322,7 @@ export class AudioEngine {
     await this.monitorCtx.audioWorklet.addModule(this.playbackWorkletUrl);
     this.monitorPlaybackNode = new AudioWorkletNode(
       this.monitorCtx,
-      'loomvoice-playback-processor',
+      'loom-voice-playback-processor',
       {
         numberOfInputs: 0,
         numberOfOutputs: 1,
