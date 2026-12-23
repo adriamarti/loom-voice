@@ -222,6 +222,59 @@ export interface TranslationDictionary {
   'tray.hideOverlay': string;
   'tray.openMain': string;
   'tray.quit': string;
+
+  // Incoming call translation controls & dock
+  'incoming.label': string;
+  'incoming.modeAudio': string;
+  'incoming.modeText': string;
+  'incoming.callMeter': string;
+  'incoming.setupRequired': string;
+
+  // Live transcript (bidirectional)
+  'transcript.filterAll': string;
+  'transcript.filterSelf': string;
+  'transcript.filterRemote': string;
+  'transcript.remote': string;
+  'transcript.originalLabel': string;
+  'transcript.translating': string;
+  'transcript.emptyBidirectional': string;
+
+  // Incoming audio settings
+  'audio.incomingTitle': string;
+  'audio.incomingEnable': string;
+  'audio.incomingDesc': string;
+  'audio.incomingInputLabel': string;
+  'audio.incomingInputPlaceholder': string;
+  'audio.incomingInputLevel': string;
+  'audio.incomingModeLabel': string;
+  'audio.incomingModeAudio': string;
+  'audio.incomingModeText': string;
+  'audio.incomingOutputLevel': string;
+  'audio.incomingOutputLabel': string;
+  'audio.incomingOutputPlaceholder': string;
+  'audio.incomingVolume': string;
+  'audio.incomingPassthroughLabel': string;
+  'audio.incomingPassthroughDesc': string;
+  'audio.incomingPassthroughVolume': string;
+  'audio.incomingLoopbackTitle': string;
+  'audio.incomingLoopbackDesc': string;
+  'audio.incomingSourceLabel': string;
+  'audio.incomingSourceSystem': string;
+  'audio.incomingSourceDevice': string;
+  'audio.incomingSystemInfo': string;
+  'audio.openPrivacySettings': string;
+
+  // Translator settings (incoming voice)
+  'gemini.incomingVoiceLabel': string;
+  'gemini.incomingVoicePlaceholder': string;
+
+  // Overlay HUD (bidirectional)
+  'overlay.remoteLabel': string;
+  'overlay.selfLabel': string;
+  'overlay.waitingRemote': string;
+  'overlay.modeAudioShort': string;
+  'overlay.modeTextShort': string;
+  'overlay.ariaToggleIncomingAudio': string;
 }
 
 export type TranslationKey = keyof TranslationDictionary;

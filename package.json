@@ -7,8 +7,9 @@
   "main": "./out/main/index.js",
   "author": "Floogic",
   "scripts": {
-    "dev": "electron-vite dev",
-    "build": "yarn typecheck && electron-vite build",
+    "dev": "yarn build:native && electron-vite dev",
+    "build:native": "node scripts/build-macos-audio-tap.mjs",
+    "build": "yarn build:native && yarn typecheck && electron-vite build",
     "preview": "electron-vite preview",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
@@ -16,7 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "voices:generate": "node scripts/generate-voice-previews.mjs",
-    "dist:mac": "yarn build && electron-builder --mac dmg",
+    "dist:mac": "node scripts/build-macos-audio-tap.mjs --universal && yarn typecheck && electron-vite build && electron-builder --mac dmg",
     "dist:mas": "yarn build && electron-builder --mac mas-dev"
   },
   "dependencies": {

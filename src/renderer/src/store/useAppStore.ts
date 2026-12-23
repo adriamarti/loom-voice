@@ -31,22 +31,26 @@ interface AppStoreState {
   ) => void;
   setAudioEngineRunning: (running: boolean) => void;
   setAudioError: (error: string | null) => void;
-  setLevels: (levels: AudioLevels) => void;
+  setLevels: (levels: Partial<AudioLevels>) => void;
 }
 
 export const useAppStore = create<AppStoreState>((set) => ({
   settings: DEFAULT_APP_SETTINGS,
   runtime: {
     status: 'idle',
+    incomingStatus: 'idle',
     mode: 'translate',
     pttActive: false,
     hasApiKey: false,
     micPermission: 'unknown',
+    systemAudioTapSupported: false,
+    systemAudioTapActive: false,
     overlayVisible: false,
     metrics: {
       startedAt: null,
       audioInputBytes: 0,
       audioOutputBytes: 0,
+      textOutputChars: 0,
       reconnectCount: 0,
       estimatedCostUsd: 0,
     },
@@ -57,7 +61,7 @@ export const useAppStore = create<AppStoreState>((set) => ({
   hasVirtualOutput: false,
   audioEngineRunning: false,
   audioError: null,
-  levels: { inputRms: 0, outputRms: 0 },
+  levels: { inputRms: 0, outputRms: 0, incomingInputRms: 0, incomingOutputRms: 0 },
 
   setSettings: (settings) => set({ settings }),
   setRuntime: (runtime) => set({ runtime }),
@@ -71,7 +75,7 @@ export const useAppStore = create<AppStoreState>((set) => ({
         return { transcripts: next };
       }
       const next = [...state.transcripts, entry];
-      if (next.length > 120) {
+      if (next.length > 160) {
         next.shift();
       }
       return { transcripts: next };
@@ -81,5 +85,8 @@ export const useAppStore = create<AppStoreState>((set) => ({
     set({ inputDevices, outputDevices, hasVirtualOutput }),
   setAudioEngineRunning: (audioEngineRunning) => set({ audioEngineRunning }),
   setAudioError: (audioError) => set({ audioError }),
-  setLevels: (levels) => set({ levels }),
+  setLevels: (patch) =>
+    set((state) => ({
+      levels: { ...state.levels, ...patch },
+    })),
 }));

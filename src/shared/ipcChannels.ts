@@ -19,6 +19,11 @@ export const IPC_CHANNELS = {
 
   AUDIO_INPUT_CHUNK: 'loom-voice:audio:inputChunk',
   AUDIO_OUTPUT_CHUNK: 'loom-voice:audio:outputChunk',
+  INCOMING_AUDIO_INPUT_CHUNK: 'loom-voice:audio:incomingInputChunk',
+  INCOMING_AUDIO_OUTPUT_CHUNK: 'loom-voice:audio:incomingOutputChunk',
+  INCOMING_TAP_START: 'loom-voice:tap:start',
+  INCOMING_TAP_STOP: 'loom-voice:tap:stop',
+  INCOMING_TAP_LEVEL: 'loom-voice:tap:level',
   AUDIO_LEVELS_UPDATE: 'loom-voice:audio:levelsUpdate',
 
   STATE_GET: 'loom-voice:state:get',
@@ -32,4 +37,5 @@ export const IPC_CHANNELS = {
   OVERLAY_SET_VISIBLE: 'loom-voice:overlay:setVisible',
 
   SYSTEM_OPEN_EXTERNAL: 'loom-voice:system:openExternal',
+  SYSTEM_OPEN_AUDIO_CAPTURE_SETTINGS: 'loom-voice:system:openAudioCaptureSettings',
 } as const;

@@ -9,6 +9,7 @@ import {
   IconButton,
   Progress,
   SegmentedControl,
+  Switch,
   Tabs,
   Tooltip,
   Typography,
@@ -27,13 +28,20 @@ import {
   Mic,
   MicOff,
   PhoneForwarded,
+  PhoneIncoming,
   PictureInPicture2,
   Power,
   RotateCcw,
   Settings2,
   Sparkles,
+  Subtitles,
+  Volume2,
 } from 'lucide-react';
-import type { AppSettings as AppSettingsModel, AudioMode } from '@shared/types';
+import type {
+  AppSettings as AppSettingsModel,
+  AudioMode,
+  IncomingOutputMode,
+} from '@shared/types';
 import { AudioEngine } from '../audio/AudioEngine';
 import { enumerateAudioDevices } from '../audio/DeviceManager';
 import { AppSettings } from '../components/AppSettings';
@@ -196,6 +204,46 @@ const styles = stylex.create({
   miniMeterBar: {
     flex: 1,
   },
+  incomingRow: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: spacing.space3,
+    paddingTop: spacing.space2,
+    paddingBottom: spacing.space2,
+    paddingLeft: spacing.space3,
+    paddingRight: spacing.space3,
+    borderRadius: shape.radiusMd,
+    backgroundColor: colors.backgroundSunken,
+    borderWidth: borders.hairline,
+    borderStyle: 'solid',
+    borderColor: colors.strokeWeak,
+  },
+  incomingRowActive: {
+    borderColor: colors.strokeInformationWeak,
+    backgroundColor: colors.fillInformationWeak,
+  },
+  incomingLeft: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: spacing.space3,
+    flexWrap: 'wrap',
+  },
+  incomingTitleGroup: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: spacing.space2,
+  },
+  incomingRight: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: spacing.space3,
+    flexWrap: 'wrap',
+  },
+  incomingMeterLabel: {
+    color: colors.textInformation,
+  },
   pttRow: {
     padding: spacing.space3,
     borderRadius: shape.radiusMd,
@@ -210,6 +258,10 @@ const styles = stylex.create({
   },
   panelReset: {
     paddingTop: spacing.space0,
+  },
+  alertIcon: {
+    height: '29px',
+    marginTop: 0,
   },
 });
 
@@ -254,6 +306,9 @@ export const DashboardView: React.FC = () => {
         onPcmInputChunk: (pcm16k) => {
           window.loomVoice.sendAudioChunk(pcm16k);
         },
+        onIncomingPcmInputChunk: (pcm16k) => {
+          window.loomVoice.sendIncomingAudioChunk(pcm16k);
+        },
         onLevels: (nextLevels) => {
           setLevels(nextLevels);
         },
@@ -293,6 +348,15 @@ export const DashboardView: React.FC = () => {
     ) {
       patch.outputDeviceId = enumerated.recommendedVirtualOutput.deviceId;
     }
+    if (
+      (!currentSettings.incomingInputDeviceId ||
+        !enumerated.inputs.some(
+          (d) => d.deviceId === currentSettings.incomingInputDeviceId
+        )) &&
+      enumerated.recommendedVirtualInput
+    ) {
+      patch.incomingInputDeviceId = enumerated.recommendedVirtualInput.deviceId;
+    }
     if (Object.keys(patch).length > 0) {
       const updated = await window.loomVoice.updateSettings(patch);
       setSettings(updated);
@@ -323,8 +387,12 @@ export const DashboardView: React.FC = () => {
       if (engine) {
         const curSettings = useAppStore.getState().settings;
         engine.setSessionConnected(nextRuntime.status === 'connected');
+        engine.setIncomingSessionConnected(nextRuntime.incomingStatus === 'connected');
         if (nextRuntime.status === 'reconnecting') {
           engine.clearPlaybackBuffer();
+        }
+        if (nextRuntime.incomingStatus === 'reconnecting') {
+          engine.clearIncomingPlaybackBuffer();
         }
         engine.setMode(
           nextRuntime.mode,
@@ -343,8 +411,19 @@ export const DashboardView: React.FC = () => {
       engineRef.current?.enqueuePcm(chunk.pcm, chunk.sampleRate);
     });
 
+    const unsubIncomingAudio = window.loomVoice.onIncomingAudioOutput((chunk) => {
+      engineRef.current?.enqueueIncomingPcm(chunk.pcm, chunk.sampleRate);
+    });
+
+    const unsubTapLevel = window.loomVoice.onSystemAudioTapLevel((rms) => {
+      setLevels({ incomingInputRms: rms });
+    });
+
     const unsubSettings = window.loomVoice.onSettingsChanged((nextSettings) => {
       setSettings(nextSettings);
+      if (engineRef.current?.isRunning) {
+        void engineRef.current.updateIncoming(nextSettings);
+      }
     });
 
     const onDeviceChange = () => {
@@ -357,11 +436,14 @@ export const DashboardView: React.FC = () => {
       unsubState();
       unsubTranscript();
       unsubAudio();
+      unsubIncomingAudio();
+      unsubTapLevel();
       unsubSettings();
       navigator.mediaDevices?.removeEventListener?.('devicechange', onDeviceChange);
+      void window.loomVoice.stopSystemAudioTap();
       void engineRef.current?.stop();
     };
-  }, [refreshDevices, setRuntime, setSettings, setTranscripts, upsertTranscript]);
+  }, [refreshDevices, setLevels, setRuntime, setSettings, setTranscripts, upsertTranscript]);
 
   // Session duration ticker
   useEffect(() => {
@@ -385,6 +467,7 @@ export const DashboardView: React.FC = () => {
         setAudioError(null);
         await engine.start(updated, runtime.mode);
         engine.setSessionConnected(runtime.status === 'connected');
+        engine.setIncomingSessionConnected(runtime.incomingStatus === 'connected');
         engine.setVadState(updated.vadMode, runtime.pttActive);
       } else {
         if (patch.outputDeviceId !== undefined) {
@@ -400,6 +483,26 @@ export const DashboardView: React.FC = () => {
             updated.monitorEnabled,
             updated.monitorVolume
           );
+        }
+        if (
+          patch.incomingEnabled !== undefined ||
+          patch.incomingCaptureSource !== undefined ||
+          patch.incomingInputDeviceId !== undefined ||
+          patch.incomingOutputMode !== undefined ||
+          patch.incomingOutputDeviceId !== undefined ||
+          patch.incomingVolume !== undefined ||
+          patch.incomingPassthroughEnabled !== undefined ||
+          patch.incomingPassthroughVolume !== undefined
+        ) {
+          await engine.updateIncoming(updated);
+          if (
+            updated.incomingEnabled &&
+            updated.incomingCaptureSource === 'system_audio'
+          ) {
+            await window.loomVoice.startSystemAudioTap();
+          } else {
+            await window.loomVoice.stopSystemAudioTap();
+          }
         }
         if (patch.vadMode !== undefined) {
           engine.setVadState(updated.vadMode, runtime.pttActive);
@@ -421,12 +524,20 @@ export const DashboardView: React.FC = () => {
     const engine = ensureEngine();
     await engine.start(latestSettings, latestRuntime.mode);
     engine.setSessionConnected(latestRuntime.status === 'connected');
+    engine.setIncomingSessionConnected(latestRuntime.incomingStatus === 'connected');
     engine.setVadState(latestSettings.vadMode, latestRuntime.pttActive);
+    if (
+      latestSettings.incomingEnabled &&
+      latestSettings.incomingCaptureSource === 'system_audio'
+    ) {
+      await window.loomVoice.startSystemAudioTap();
+    }
     setAudioEngineRunning(true);
     return true;
   };
 
   const handleStopAudioEngine = async () => {
+    await window.loomVoice.stopSystemAudioTap();
     await engineRef.current?.stop();
     setAudioEngineRunning(false);
   };
@@ -440,6 +551,7 @@ export const DashboardView: React.FC = () => {
     if (isActive) {
       await window.loomVoice.disconnectSession();
       engineRef.current?.clearPlaybackBuffer();
+      engineRef.current?.clearIncomingPlaybackBuffer();
       return;
     }
 
@@ -639,6 +751,99 @@ export const DashboardView: React.FC = () => {
                 </div>
               </div>
 
+              <div
+                {...stylex.props(
+                  styles.incomingRow,
+                  settings.incomingEnabled && styles.incomingRowActive
+                )}
+              >
+                <div {...stylex.props(styles.incomingLeft)}>
+                  <div {...stylex.props(styles.incomingTitleGroup)}>
+                    <PhoneIncoming size={15} />
+                    <Switch>
+                      <Switch.Label>{t('incoming.label')}</Switch.Label>
+                      <Switch.Field
+                        checked={settings.incomingEnabled}
+                        onCheckedChange={(checked) =>
+                          void handleUpdateSettings({ incomingEnabled: checked })
+                        }
+                      />
+                    </Switch>
+                    {settings.incomingEnabled && isSessionActive && (
+                      <BadgeDot
+                        status={
+                          runtime.incomingStatus === 'connected'
+                            ? 'online'
+                            : runtime.incomingStatus === 'connecting' ||
+                                runtime.incomingStatus === 'reconnecting'
+                              ? 'away'
+                              : runtime.incomingStatus === 'error'
+                                ? 'busy'
+                                : 'offline'
+                        }
+                      />
+                    )}
+                  </div>
+
+                  {settings.incomingEnabled && (
+                    <SegmentedControl
+                      value={settings.incomingOutputMode}
+                      onValueChange={(val) =>
+                        void handleUpdateSettings({
+                          incomingOutputMode: val as IncomingOutputMode,
+                        })
+                      }
+                    >
+                      <SegmentedControl.Item value="audio">
+                        <SegmentedControl.Icon>
+                          <Volume2 size={14} />
+                        </SegmentedControl.Icon>
+                        <SegmentedControl.Label>
+                          {t('incoming.modeAudio')}
+                        </SegmentedControl.Label>
+                      </SegmentedControl.Item>
+                      <SegmentedControl.Item value="text">
+                        <SegmentedControl.Icon>
+                          <Subtitles size={14} />
+                        </SegmentedControl.Icon>
+                        <SegmentedControl.Label>
+                          {t('incoming.modeText')}
+                        </SegmentedControl.Label>
+                      </SegmentedControl.Item>
+                    </SegmentedControl>
+                  )}
+                </div>
+
+                {settings.incomingEnabled && (
+                  <div {...stylex.props(styles.incomingRight)}>
+                    {settings.incomingCaptureSource === 'device' &&
+                    !settings.incomingInputDeviceId ? (
+                      <Button
+                        variant="secondary"
+                        size="small"
+                        onClick={() => setActiveTab('audio')}
+                      >
+                        <Button.Label>{t('incoming.setupRequired')}</Button.Label>
+                      </Button>
+                    ) : (
+                      <div {...stylex.props(styles.miniMeterWrap)}>
+                        <Typography variant="captionSm" stylex={styles.incomingMeterLabel}>
+                          {t('incoming.callMeter')}
+                        </Typography>
+                        <div {...stylex.props(styles.miniMeterBar)}>
+                          <Progress
+                            value={Math.min(
+                              100,
+                              Math.round(levels.incomingInputRms * 260)
+                            )}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
               {settings.vadMode === 'push_to_talk' && (
                 <div {...stylex.props(styles.pttRow)}>
                   <div>
@@ -674,7 +879,8 @@ export const DashboardView: React.FC = () => {
                       {t('telemetry.pair')}
                     </Typography>
                     <Typography variant="captionMd" color="strong">
-                      {langLabel(settings.sourceLanguage)} →{' '}
+                      {langLabel(settings.sourceLanguage)}{' '}
+                      {settings.incomingEnabled ? '⇄' : '→'}{' '}
                       {langLabel(settings.targetLanguage)}
                     </Typography>
                     <Tooltip>
@@ -798,7 +1004,7 @@ export const DashboardView: React.FC = () => {
             <div {...stylex.props(styles.contentInner)}>
               {runtime.micPermission === 'denied' && (
                 <Alert tone="error" layout="horizontal">
-                  <Alert.Icon>
+                  <Alert.Icon stylex={styles.alertIcon}>
                     <AlertCircle size={18} />
                   </Alert.Icon>
                   <Alert.Content>
@@ -808,14 +1014,33 @@ export const DashboardView: React.FC = () => {
                 </Alert>
               )}
 
-              {(audioError || (runtime.status === 'error' && runtime.statusDetail)) && (
+              {(audioError ||
+                runtime.systemAudioTapError ||
+                (runtime.status === 'error' && runtime.statusDetail) ||
+                (runtime.incomingStatus === 'error' && runtime.incomingStatusDetail)) && (
                 <Alert tone="error" layout="horizontal">
-                  <Alert.Icon>
+                  <Alert.Icon stylex={styles.alertIcon}>
                     <AlertCircle size={18} />
                   </Alert.Icon>
                   <Alert.Content>
                     <Alert.Heading>{t('alert.error.title')}</Alert.Heading>
-                    <Alert.Description>{audioError ?? runtime.statusDetail}</Alert.Description>
+                    <Alert.Description>
+                      {audioError ??
+                        runtime.systemAudioTapError ??
+                        (runtime.status === 'error' ? runtime.statusDetail : undefined) ??
+                        runtime.incomingStatusDetail}
+                    </Alert.Description>
+                    {runtime.systemAudioTapError && (
+                      <Alert.Actions>
+                        <Button
+                          variant="secondary"
+                          size="small"
+                          onClick={() => void window.loomVoice.openAudioCaptureSettings()}
+                        >
+                          <Button.Label>{t('audio.openPrivacySettings')}</Button.Label>
+                        </Button>
+                      </Alert.Actions>
+                    )}
                   </Alert.Content>
                 </Alert>
               )}
@@ -825,6 +1050,8 @@ export const DashboardView: React.FC = () => {
                   transcripts={transcripts}
                   sourceLanguage={settings.sourceLanguage}
                   targetLanguage={settings.targetLanguage}
+                  incomingEnabled={settings.incomingEnabled}
+                  incomingOutputMode={settings.incomingOutputMode}
                   onClear={() => {
                     void window.loomVoice.clearTranscriptHistory();
                     clearTranscripts();
@@ -838,6 +1065,8 @@ export const DashboardView: React.FC = () => {
                   inputDevices={inputDevices}
                   outputDevices={outputDevices}
                   hasVirtualOutput={hasVirtualOutput}
+                  systemAudioTapSupported={runtime.systemAudioTapSupported}
+                  systemAudioTapError={runtime.systemAudioTapError}
                   levels={levels}
                   onUpdateSettings={handleUpdateSettings}
                   onRefreshDevices={refreshDevices}

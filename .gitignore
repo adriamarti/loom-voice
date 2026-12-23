@@ -1,6 +1,7 @@
 node_modules
 out
 dist
+resources/bin
 .yarn/*
 !.yarn/patches
 !.yarn/plugins

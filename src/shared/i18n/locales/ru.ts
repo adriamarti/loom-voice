@@ -203,4 +203,57 @@ export const ru: TranslationDictionary = {
   'tray.hideOverlay': 'Скрыть оверлей',
   'tray.openMain': 'Открыть главное окно',
   'tray.quit': 'Выйти из LoomVoice',
+
+  'incoming.label': 'Входящий звонок',
+  'incoming.modeAudio': 'Слушать',
+  'incoming.modeText': 'Только текст',
+  'incoming.callMeter': 'ЗВОНОК',
+  'incoming.setupRequired': 'Выбрать вход',
+
+  'transcript.filterAll': 'Все',
+  'transcript.filterSelf': 'Вы',
+  'transcript.filterRemote': 'Звонок',
+  'transcript.remote': 'Звонок ({lang})',
+  'transcript.originalLabel': 'Оригинал ({lang})',
+  'transcript.translating': 'перевод...',
+  'transcript.emptyBidirectional':
+    'Подключите Gemini Live, чтобы видеть диалог в реальном времени: ваша речь справа, а реплики собеседников слева.',
+
+  'audio.incomingTitle': 'Перевод входящего звонка (Собеседники)',
+  'audio.incomingEnable': 'Переводить звонок',
+  'audio.incomingDesc':
+    'Захватывайте звук собеседников через виртуальный аудиовход (например, BlackHole 16ch или Loopback) и переводите его голосом или только текстом.',
+  'audio.incomingInputLabel': 'Аудиовход звонка (собеседники)',
+  'audio.incomingInputPlaceholder': 'Выберите виртуальный кабель звонка...',
+  'audio.incomingInputLevel': 'ЗВУК ЗВОНКА (16 KHZ PCM)',
+  'audio.incomingModeLabel': 'Режим вывода перевода',
+  'audio.incomingModeAudio': 'Слушать + Текст',
+  'audio.incomingModeText': 'Только текст',
+  'audio.incomingOutputLevel': 'ПЕРЕВЕДЁННЫЙ ГОЛОС ЗВОНКА (24 KHZ PCM)',
+  'audio.incomingOutputLabel': 'Наушники / Динамики (слушать звонок)',
+  'audio.incomingOutputPlaceholder': 'Выход macOS по умолчанию...',
+  'audio.incomingVolume': 'Громкость входящего перевода',
+  'audio.incomingPassthroughLabel': 'Слушать оригинальный звук звонка (Passthrough)',
+  'audio.incomingPassthroughDesc':
+    'Также направляет непереведённый звук собеседников в наушники. Полезно, если Meet или Teams выводит звук напрямую в виртуальный кабель.',
+  'audio.incomingPassthroughVolume': 'Громкость оригинала',
+  'audio.incomingLoopbackTitle': 'Обнаружена возможная звуковая петля',
+  'audio.incomingLoopbackDesc':
+    'Вы выбрали одно и то же виртуальное устройство ({device}) для вашего выхода и входа звонка. Используйте две разные виртуальные шины (например, BlackHole 2ch и BlackHole 16ch).',
+  'audio.incomingSourceLabel': 'Источник захвата звонка',
+  'audio.incomingSourceSystem': 'Системный звук (macOS)',
+  'audio.incomingSourceDevice': 'Устройство вручную',
+  'audio.incomingSystemInfo':
+    'Напрямую захватывает звук Meet, Teams, Zoom или любого приложения без виртуальных кабелей. Автоматически исключает звук LoomVoice, чтобы не было эха.',
+  'audio.openPrivacySettings': 'Открыть настройки приватности',
+
+  'gemini.incomingVoiceLabel': 'Голос входящего звонка (собеседники)',
+  'gemini.incomingVoicePlaceholder': 'Выберите входящий голос',
+
+  'overlay.remoteLabel': 'ЗВОНОК ({lang})',
+  'overlay.selfLabel': 'ВЫ ({lang})',
+  'overlay.waitingRemote': 'Ожидание звука звонка...',
+  'overlay.modeAudioShort': 'ГОЛОС',
+  'overlay.modeTextShort': 'ТЕКСТ',
+  'overlay.ariaToggleIncomingAudio': 'Переключить голос / только текст для входящего звонка',
 };

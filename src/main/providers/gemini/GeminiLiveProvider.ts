@@ -9,7 +9,10 @@ import {
   type LiveServerMessage,
   type Session,
 } from '@google/genai';
-import { isDedicatedTranslateModel } from '@shared/types';
+import {
+  isDedicatedTranslateModel,
+  resolveLiveModelForModality,
+} from '@shared/types';
 import type { CredentialProvider } from '../../storage/credentialProvider';
 import { buildInterpreterSystemPrompt } from '../promptBuilder';
 import type {
@@ -32,6 +35,7 @@ export class GeminiLiveProvider implements TranslationProvider {
   private reconnectTimer: NodeJS.Timeout | null = null;
   private isConnecting = false;
   private voiceFallbackUsed = false;
+  private textModalityFallbackUsed = false;
 
   constructor(private readonly credentialProvider: CredentialProvider) {}
 
@@ -44,6 +48,7 @@ export class GeminiLiveProvider implements TranslationProvider {
     this.intentionalDisconnect = false;
     this.reconnectAttempts = 0;
     this.voiceFallbackUsed = false;
+    this.textModalityFallbackUsed = false;
     this.resumptionHandle = undefined;
 
     await this.openSession(false);
@@ -112,8 +117,13 @@ export class GeminiLiveProvider implements TranslationProvider {
 
   notifyAudioPaused(): void {
     if (!this.session || !this.config) return;
+    const effectiveModality = this.config.outputModality ?? 'audio';
+    const effectiveModel = resolveLiveModelForModality(
+      this.config.model,
+      effectiveModality
+    );
     if (
-      !isDedicatedTranslateModel(this.config.model) &&
+      !(effectiveModality === 'audio' && isDedicatedTranslateModel(effectiveModel)) &&
       this.config.vadMode === 'auto'
     ) {
       try {
@@ -166,10 +176,19 @@ export class GeminiLiveProvider implements TranslationProvider {
         apiKey: credential.token,
         httpOptions: { apiVersion: 'v1beta' },
       });
-      const liveConfig = this.buildLiveConfig(this.config);
+      const effectiveModality = this.config.outputModality ?? 'audio';
+      const effectiveModel = resolveLiveModelForModality(
+        this.config.model,
+        effectiveModality
+      );
+      const liveConfig = this.buildLiveConfig(
+        this.config,
+        effectiveModel,
+        effectiveModality
+      );
 
       const session = await ai.live.connect({
-        model: this.config.model,
+        model: effectiveModel,
         config: liveConfig,
         callbacks: {
           onopen: () => {
@@ -191,6 +210,9 @@ export class GeminiLiveProvider implements TranslationProvider {
               this.callbacks?.onStatusChange('idle');
               return;
             }
+            if (this.tryTextModalityFallback(reason)) {
+              return;
+            }
             if (this.tryVoiceFallback(reason)) {
               return;
             }
@@ -205,6 +227,9 @@ export class GeminiLiveProvider implements TranslationProvider {
       this.isConnecting = false;
       const detail = err instanceof Error ? err.message : String(err);
       console.error('[GeminiLiveProvider] connect error:', detail);
+      if (this.tryTextModalityFallback(detail)) {
+        return;
+      }
       if (this.tryVoiceFallback(detail)) {
         return;
       }
@@ -217,6 +242,34 @@ export class GeminiLiveProvider implements TranslationProvider {
   }
 
   /**
+   * If a live model rejects TEXT-only responseModality (e.g. error 1007),
+   * automatically fall back once to AUDIO modality so the call continues uninterrupted
+   * (local playback remains muted by SessionManager/AudioEngine in text-only mode).
+   */
+  private tryTextModalityFallback(reason: string): boolean {
+    if (this.textModalityFallbackUsed || !this.config) return false;
+    if ((this.config.outputModality ?? 'audio') !== 'text') return false;
+
+    const isModalityError =
+      /modalit|response_?modalit|unsupported|invalid.*argument|not.*support|1007/i.test(
+        reason
+      );
+    if (!isModalityError) return false;
+
+    this.textModalityFallbackUsed = true;
+    this.config = { ...this.config, outputModality: 'audio' };
+    console.warn(
+      `[GeminiLiveProvider] TEXT modality unavailable (${reason}); falling back to AUDIO modality (muted locally).`
+    );
+    this.callbacks?.onStatusChange(
+      'reconnecting',
+      'Modo solo texto no disponible en este modelo; reconectando con respaldo automático...'
+    );
+    void this.openSession(true);
+    return true;
+  }
+
+  /**
    * If a deprecated/removed preset voice causes a setup error, automatically
    * fall back to a guaranteed safe voice ('auto' for live-translate, 'Kore' otherwise)
    * and retry once so live calls are never blocked.
@@ -226,7 +279,9 @@ export class GeminiLiveProvider implements TranslationProvider {
     const isVoiceError = /voice|speech_?config|prebuilt/i.test(reason);
     if (!isVoiceError) return false;
 
-    const fallbackVoice = isDedicatedTranslateModel(this.config.model) ? 'auto' : 'Kore';
+    const fallbackVoice = isDedicatedTranslateModel(this.config.model)
+      ? 'auto'
+      : (this.config.fallbackVoice ?? 'Kore');
     if (this.config.voiceName === fallbackVoice) return false;
 
     this.voiceFallbackUsed = true;
@@ -243,8 +298,12 @@ export class GeminiLiveProvider implements TranslationProvider {
     return true;
   }
 
-  private buildLiveConfig(cfg: TranslationSessionConfig): LiveConnectConfig {
-    if (isDedicatedTranslateModel(cfg.model)) {
+  private buildLiveConfig(
+    cfg: TranslationSessionConfig,
+    effectiveModel: string,
+    effectiveModality: 'audio' | 'text'
+  ): LiveConnectConfig {
+    if (effectiveModality === 'audio' && isDedicatedTranslateModel(effectiveModel)) {
       const targetLangShort = cfg.targetLanguage.split('-')[0].toLowerCase();
       const translateGenConfig: Record<string, unknown> = {
         responseModalities: [Modality.AUDIO],
@@ -284,11 +343,14 @@ export class GeminiLiveProvider implements TranslationProvider {
       return config;
     }
 
+    const isTextOnly = effectiveModality === 'text';
+
     const systemInstruction = buildInterpreterSystemPrompt({
       sourceLanguage: cfg.sourceLanguage,
       targetLanguage: cfg.targetLanguage,
       glossaryTerms: cfg.glossaryTerms,
       simultaneousMode: cfg.vadMode === 'simultaneous',
+      textOnly: isTextOnly,
     });
 
     const usesManualSignals =
@@ -304,20 +366,25 @@ export class GeminiLiveProvider implements TranslationProvider {
           silenceDurationMs: cfg.silenceDurationMs,
         };
 
-    const resolvedVoice = cfg.voiceName === 'auto' ? 'Kore' : cfg.voiceName;
+    const resolvedVoice =
+      cfg.voiceName === 'auto' ? (cfg.fallbackVoice ?? 'Kore') : cfg.voiceName;
 
     const config: LiveConnectConfig = {
-      responseModalities: [Modality.AUDIO],
+      responseModalities: isTextOnly ? [Modality.TEXT] : [Modality.AUDIO],
       systemInstruction,
-      speechConfig: {
-        voiceConfig: {
-          prebuiltVoiceConfig: {
-            voiceName: resolvedVoice,
-          },
-        },
-      },
+      ...(isTextOnly
+        ? {}
+        : {
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: {
+                  voiceName: resolvedVoice,
+                },
+              },
+            },
+            outputAudioTranscription: {},
+          }),
       inputAudioTranscription: {},
-      outputAudioTranscription: {},
       realtimeInputConfig: {
         activityHandling: cfg.allowBargeIn
           ? ActivityHandling.START_OF_ACTIVITY_INTERRUPTS
@@ -332,8 +399,8 @@ export class GeminiLiveProvider implements TranslationProvider {
         : {},
     };
 
-    // Disable internal thinking tokens on Gemini 2.5 models for minimal speech latency
-    if (cfg.model.includes('2.5')) {
+    // Disable internal thinking tokens on Gemini 2.5 models for minimal latency
+    if (effectiveModel.includes('2.5')) {
       config.thinkingConfig = { thinkingBudget: 0 };
     }
 
@@ -381,10 +448,19 @@ export class GeminiLiveProvider implements TranslationProvider {
       });
     }
 
-    // 5. Audio output PCM chunks (parse exact sample rate from mimeType, default 24000)
+    // 5. Model turn parts: text output (TEXT modality) & PCM audio output (AUDIO modality)
+    const isTextOnly = (this.config?.outputModality ?? 'audio') === 'text';
     const parts = content.modelTurn?.parts;
     if (parts && parts.length > 0) {
       for (const part of parts) {
+        if (isTextOnly && part.text && !(part as { thought?: boolean }).thought) {
+          this.callbacks.onTranscript({
+            direction: 'output',
+            text: part.text,
+            isFinal: false,
+          });
+        }
+
         const inline = part.inlineData;
         if (inline?.data && (!inline.mimeType || inline.mimeType.startsWith('audio/pcm'))) {
           const rateMatch = inline.mimeType?.match(/rate=(\d+)/i);
@@ -397,6 +473,18 @@ export class GeminiLiveProvider implements TranslationProvider {
           });
         }
       }
+    }
+
+    // 6. Finalize streamed text output bubble when a TEXT-modality turn completes
+    const generationComplete = Boolean(
+      (content as { generationComplete?: boolean }).generationComplete
+    );
+    if (isTextOnly && (content.turnComplete || generationComplete)) {
+      this.callbacks.onTranscript({
+        direction: 'output',
+        text: '',
+        isFinal: true,
+      });
     }
   }
 

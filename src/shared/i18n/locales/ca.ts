@@ -203,4 +203,57 @@ export const ca: TranslationDictionary = {
   'tray.hideOverlay': 'Amagar Overlay flotant',
   'tray.openMain': 'Obrir finestra principal',
   'tray.quit': 'Sortir de LoomVoice',
+
+  'incoming.label': 'Trucada entrant',
+  'incoming.modeAudio': 'Escoltar',
+  'incoming.modeText': 'Només text',
+  'incoming.callMeter': 'TRUCADA',
+  'incoming.setupRequired': 'Triar entrada',
+
+  'transcript.filterAll': 'Tots',
+  'transcript.filterSelf': 'Tu',
+  'transcript.filterRemote': 'Trucada',
+  'transcript.remote': 'Trucada ({lang})',
+  'transcript.originalLabel': 'Original ({lang})',
+  'transcript.translating': 'traduint...',
+  'transcript.emptyBidirectional':
+    'Connecta Gemini Live per veure aquí la conversa en temps real: les teves intervencions a la dreta i el que diuen els altres a l’esquerra.',
+
+  'audio.incomingTitle': 'Traducció de la trucada entrant (Altres)',
+  'audio.incomingEnable': 'Traduir trucada',
+  'audio.incomingDesc':
+    'Captura l’àudio dels altres participants des d’un dispositiu d’entrada virtual (p. ex. BlackHole 16ch o Loopback) i tradueix-lo al teu idioma amb veu o només text.',
+  'audio.incomingInputLabel': 'Entrada d’àudio de la trucada (altres)',
+  'audio.incomingInputPlaceholder': 'Selecciona el cable virtual de la trucada...',
+  'audio.incomingInputLevel': 'ÀUDIO DE LA TRUCADA (16 KHZ PCM)',
+  'audio.incomingModeLabel': 'Com rebre la traducció',
+  'audio.incomingModeAudio': 'Escoltar + Text',
+  'audio.incomingModeText': 'Només text',
+  'audio.incomingOutputLevel': 'VEU TRADUÏDA ENTRANT (24 KHZ PCM)',
+  'audio.incomingOutputLabel': 'Auriculars / Altaveus (escoltar trucada)',
+  'audio.incomingOutputPlaceholder': 'Sortida predeterminada de macOS...',
+  'audio.incomingVolume': 'Volum traducció entrant',
+  'audio.incomingPassthroughLabel': 'Escoltar àudio original de la trucada (Passthrough)',
+  'audio.incomingPassthroughDesc':
+    'Reenvia també la veu original sense traduir als auriculars. Útil si Meet o Teams apunta directament al cable virtual sense sortida múltiple.',
+  'audio.incomingPassthroughVolume': 'Volum àudio original',
+  'audio.incomingLoopbackTitle': 'Possible bucle d’àudio detectat',
+  'audio.incomingLoopbackDesc':
+    'Has seleccionat el mateix dispositiu virtual ({device}) per a la teva sortida i per a l’entrada de la trucada. Fes servir dos busos virtuals diferents (p. ex. BlackHole 2ch i BlackHole 16ch).',
+  'audio.incomingSourceLabel': 'Font de captura de la trucada',
+  'audio.incomingSourceSystem': 'Àudio del sistema (macOS)',
+  'audio.incomingSourceDevice': 'Dispositiu manual',
+  'audio.incomingSystemInfo':
+    'Captura directament Meet, Teams, Zoom o qualsevol app sense cables virtuals ni canvis d’altaveus. Exclou automàticament l’àudio de LoomVoice per evitar eco.',
+  'audio.openPrivacySettings': 'Obrir Ajustos de Privacitat',
+
+  'gemini.incomingVoiceLabel': 'Veu de la trucada entrant (altres)',
+  'gemini.incomingVoicePlaceholder': 'Selecciona veu entrant',
+
+  'overlay.remoteLabel': 'TRUCADA ({lang})',
+  'overlay.selfLabel': 'TU ({lang})',
+  'overlay.waitingRemote': 'Esperant àudio de la trucada...',
+  'overlay.modeAudioShort': 'VEU',
+  'overlay.modeTextShort': 'TEXT',
+  'overlay.ariaToggleIncomingAudio': 'Alternar àudio / només text a la trucada entrant',
 };

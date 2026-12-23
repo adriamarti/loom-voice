@@ -203,4 +203,57 @@ export const de: TranslationDictionary = {
   'tray.hideOverlay': 'Overlay ausblenden',
   'tray.openMain': 'Hauptfenster öffnen',
   'tray.quit': 'LoomVoice beenden',
+
+  'incoming.label': 'Eingehender Anruf',
+  'incoming.modeAudio': 'Hören',
+  'incoming.modeText': 'Nur Text',
+  'incoming.callMeter': 'ANRUF',
+  'incoming.setupRequired': 'Eingang wählen',
+
+  'transcript.filterAll': 'Alle',
+  'transcript.filterSelf': 'Du',
+  'transcript.filterRemote': 'Anruf',
+  'transcript.remote': 'Anruf ({lang})',
+  'transcript.originalLabel': 'Original ({lang})',
+  'transcript.translating': 'übersetzt...',
+  'transcript.emptyBidirectional':
+    'Verbinde Gemini Live, um das Gespräch live zu sehen: deine Beiträge rechts und die anderen Teilnehmer links.',
+
+  'audio.incomingTitle': 'Übersetzung eingehender Anrufe (Andere)',
+  'audio.incomingEnable': 'Anruf übersetzen',
+  'audio.incomingDesc':
+    'Erfasse das Audio anderer Teilnehmer über einen virtuellen Eingang (z. B. BlackHole 16ch oder Loopback) und übersetze es als Sprache oder nur als Text.',
+  'audio.incomingInputLabel': 'Audioeingang des Anrufs (andere)',
+  'audio.incomingInputPlaceholder': 'Virtuelles Anrufkabel auswählen...',
+  'audio.incomingInputLevel': 'ANRUF-AUDIO (16 KHZ PCM)',
+  'audio.incomingModeLabel': 'Ausgabemodus der Übersetzung',
+  'audio.incomingModeAudio': 'Hören + Text',
+  'audio.incomingModeText': 'Nur Text',
+  'audio.incomingOutputLevel': 'ÜBERSETZTE ANRUFSTIMME (24 KHZ PCM)',
+  'audio.incomingOutputLabel': 'Kopfhörer / Lautsprecher (Anruf hören)',
+  'audio.incomingOutputPlaceholder': 'Standard-macOS-Ausgang...',
+  'audio.incomingVolume': 'Lautstärke eingehende Übersetzung',
+  'audio.incomingPassthroughLabel': 'Original-Anrufaudio mithören (Passthrough)',
+  'audio.incomingPassthroughDesc':
+    'Leitet auch das unübersetzte Original-Audio an deine Kopfhörer weiter. Nützlich, wenn Meet oder Teams direkt auf das virtuelle Kabel ausgibt.',
+  'audio.incomingPassthroughVolume': 'Lautstärke Original-Audio',
+  'audio.incomingLoopbackTitle': 'Mögliche Audio-Rückkopplung erkannt',
+  'audio.incomingLoopbackDesc':
+    'Du hast dasselbe virtuelle Gerät ({device}) für deinen Ausgang und den Anrufeingang gewählt. Nutze zwei getrennte virtuelle Busse (z. B. BlackHole 2ch und BlackHole 16ch).',
+  'audio.incomingSourceLabel': 'Aufnahmequelle für Anrufe',
+  'audio.incomingSourceSystem': 'System-Audio (macOS)',
+  'audio.incomingSourceDevice': 'Manuelles Gerät',
+  'audio.incomingSystemInfo':
+    'Erfasst Meet, Teams, Zoom oder jede App direkt ohne virtuelle Kabel oder Lautsprecher-Umstellung. Schließt LoomVoice automatisch aus, um Echo zu verhindern.',
+  'audio.openPrivacySettings': 'Datenschutzeinstellungen öffnen',
+
+  'gemini.incomingVoiceLabel': 'Stimme für eingehenden Anruf (andere)',
+  'gemini.incomingVoicePlaceholder': 'Eingehende Stimme wählen',
+
+  'overlay.remoteLabel': 'ANRUF ({lang})',
+  'overlay.selfLabel': 'DU ({lang})',
+  'overlay.waitingRemote': 'Warte auf Anrufaudio...',
+  'overlay.modeAudioShort': 'AUDIO',
+  'overlay.modeTextShort': 'TEXT',
+  'overlay.ariaToggleIncomingAudio': 'Eingehenden Anruf zwischen Audio und Nur Text umschalten',
 };

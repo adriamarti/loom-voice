@@ -200,4 +200,57 @@ export const zh: TranslationDictionary = {
   'tray.hideOverlay': '隐藏悬浮窗',
   'tray.openMain': '打开主窗口',
   'tray.quit': '退出 LoomVoice',
+
+  'incoming.label': '来电翻译',
+  'incoming.modeAudio': '语音播放',
+  'incoming.modeText': '仅文字',
+  'incoming.callMeter': '通话',
+  'incoming.setupRequired': '选择输入源',
+
+  'transcript.filterAll': '全部',
+  'transcript.filterSelf': '你',
+  'transcript.filterRemote': '对方',
+  'transcript.remote': '对方（{lang}）',
+  'transcript.originalLabel': '原文（{lang}）',
+  'transcript.translating': '翻译中...',
+  'transcript.emptyBidirectional':
+    '连接 Gemini Live 后即可在此查看实时双语对话：你的发言显示在右侧，对方发言显示在左侧。',
+
+  'audio.incomingTitle': '通话来电翻译（对方声音）',
+  'audio.incomingEnable': '翻译对方声音',
+  'audio.incomingDesc':
+    '通过虚拟音频输入设备（如 BlackHole 16ch 或 Loopback）捕获其他与会者的声音，并以语音或纯文字实时翻译为你的语言。',
+  'audio.incomingInputLabel': '通话音频输入（对方）',
+  'audio.incomingInputPlaceholder': '选择通话虚拟声卡...',
+  'audio.incomingInputLevel': '通话输入电平（16 KHZ PCM）',
+  'audio.incomingModeLabel': '翻译输出方式',
+  'audio.incomingModeAudio': '语音 + 文字',
+  'audio.incomingModeText': '仅文字',
+  'audio.incomingOutputLevel': '对方译文语音（24 KHZ PCM）',
+  'audio.incomingOutputLabel': '耳机 / 扬声器（收听通话翻译）',
+  'audio.incomingOutputPlaceholder': 'macOS 默认输出...',
+  'audio.incomingVolume': '对方翻译音量',
+  'audio.incomingPassthroughLabel': '同时收听通话原声（Passthrough）',
+  'audio.incomingPassthroughDesc':
+    '将未翻译的对方原声同步输出到耳机。当 Meet 或 Teams 直接输出到虚拟声卡而未使用多输出设备时非常有用。',
+  'audio.incomingPassthroughVolume': '原声音量',
+  'audio.incomingLoopbackTitle': '检测到潜在音频回环',
+  'audio.incomingLoopbackDesc':
+    '你为去电输出和来电输入选择了同一个虚拟设备（{device}）。请使用两个独立的虚拟通道（例如 BlackHole 2ch 和 BlackHole 16ch）以避免回声循环。',
+  'audio.incomingSourceLabel': '通话音频捕获来源',
+  'audio.incomingSourceSystem': '系统音频（macOS）',
+  'audio.incomingSourceDevice': '手动选择设备',
+  'audio.incomingSystemInfo':
+    '直接捕获 Meet、Teams、Zoom 或任意应用的音频，无需虚拟声卡或更改扬声器。系统会自动排除 LoomVoice 自身音频以防止回声。',
+  'audio.openPrivacySettings': '打开隐私设置',
+
+  'gemini.incomingVoiceLabel': '对方翻译语音（来电）',
+  'gemini.incomingVoicePlaceholder': '选择对方语音',
+
+  'overlay.remoteLabel': '对方（{lang}）',
+  'overlay.selfLabel': '你（{lang}）',
+  'overlay.waitingRemote': '等待对方通话语音...',
+  'overlay.modeAudioShort': '语音',
+  'overlay.modeTextShort': '文字',
+  'overlay.ariaToggleIncomingAudio': '切换来电翻译语音 / 仅文字',
 };

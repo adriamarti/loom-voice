@@ -7,6 +7,7 @@ import {
   Card,
   Divider,
   Progress,
+  SegmentedControl,
   Select,
   Slider,
   Switch,
@@ -16,8 +17,28 @@ import { borders } from '@floogic/ui/tokens/borders.stylex';
 import { colors } from '@floogic/ui/tokens/colors.stylex';
 import { shape } from '@floogic/ui/tokens/shape.stylex';
 import { spacing } from '@floogic/ui/tokens/spacing.stylex';
-import { Headphones, Info, Mic, RefreshCw, Speaker, Terminal } from 'lucide-react';
-import type { AppSettings, AudioDeviceInfo, AudioLevels } from '@shared/types';
+import {
+  AlertTriangle,
+  Cable,
+  Headphones,
+  Info,
+  Laptop,
+  Mic,
+  PhoneIncoming,
+  RefreshCw,
+  Speaker,
+  Subtitles,
+  Terminal,
+  Volume2,
+} from 'lucide-react';
+import type {
+  AppSettings,
+  AudioDeviceInfo,
+  AudioLevels,
+  IncomingCaptureSource,
+  IncomingOutputMode,
+} from '@shared/types';
+import { isSameVirtualAudioBus } from '../audio/DeviceManager';
 import { useI18n } from '../i18n/useI18n';
 
 const styles = stylex.create({
@@ -82,6 +103,60 @@ const styles = stylex.create({
     alignItems: 'end',
     marginTop: spacing.space3,
   },
+  modeFieldWrap: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.space2,
+  },
+  passthroughBox: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.space3,
+    marginTop: spacing.space3,
+    padding: spacing.space3,
+    borderRadius: shape.radiusMd,
+    backgroundColor: colors.backgroundSunken,
+    borderWidth: borders.hairline,
+    borderStyle: 'solid',
+    borderColor: colors.strokeWeak,
+  },
+  passthroughHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.space3,
+  },
+  passthroughText: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.space05,
+  },
+  loopbackAlertWrap: {
+    marginTop: spacing.space3,
+  },
+  alertIcon: {
+    height: '29px',
+    marginTop: 0,
+  },
+  systemTapInfoBox: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: spacing.space15,
+    padding: spacing.space3,
+    borderRadius: shape.radiusMd,
+    backgroundColor: colors.fillInformationWeak,
+    borderWidth: borders.hairline,
+    borderStyle: 'solid',
+    borderColor: colors.strokeInformationWeak,
+  },
+  sourceRow: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: spacing.space3,
+    marginBottom: spacing.space3,
+  },
   codePill: {
     display: 'inline-flex',
     alignItems: 'center',
@@ -103,6 +178,8 @@ interface AudioDeviceSelectorProps {
   inputDevices: AudioDeviceInfo[];
   outputDevices: AudioDeviceInfo[];
   hasVirtualOutput: boolean;
+  systemAudioTapSupported: boolean;
+  systemAudioTapError?: string;
   levels: AudioLevels;
   onUpdateSettings: (patch: Partial<AppSettings>) => Promise<void>;
   onRefreshDevices: () => Promise<void>;
@@ -113,6 +190,8 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
   inputDevices,
   outputDevices,
   hasVirtualOutput,
+  systemAudioTapSupported,
+  systemAudioTapError,
   levels,
   onUpdateSettings,
   onRefreshDevices,
@@ -120,12 +199,26 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
   const { t } = useI18n();
   const inputPct = Math.min(100, Math.round(levels.inputRms * 260));
   const outputPct = Math.min(100, Math.round(levels.outputRms * 260));
+  const incomingInputPct = Math.min(100, Math.round(levels.incomingInputRms * 260));
+  const incomingOutputPct = Math.min(100, Math.round(levels.incomingOutputRms * 260));
+
+  const selectedOutboundOutput = outputDevices.find(
+    (d) => d.deviceId === settings.outputDeviceId
+  );
+  const selectedIncomingInput = inputDevices.find(
+    (d) => d.deviceId === settings.incomingInputDeviceId
+  );
+  const isSystemAudioMode = settings.incomingCaptureSource === 'system_audio';
+  const hasLoopbackRisk =
+    settings.incomingEnabled &&
+    !isSystemAudioMode &&
+    isSameVirtualAudioBus(selectedIncomingInput, selectedOutboundOutput);
 
   return (
     <div {...stylex.props(styles.stack)}>
       {!hasVirtualOutput && (
         <Alert tone="information" layout="horizontal">
-          <Alert.Icon>
+          <Alert.Icon stylex={styles.alertIcon}>
             <Info size={18} />
           </Alert.Icon>
           <Alert.Content>
@@ -162,6 +255,7 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
         </Alert>
       )}
 
+      {/* Card 1: Outbound (Your Voice -> Meeting) */}
       <Card>
         <Card.Content>
           <div {...stylex.props(styles.cardHeaderRow)}>
@@ -283,6 +377,297 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
         </Card.Content>
       </Card>
 
+      {/* Card 2: Inbound (Incoming Call -> You, Audio or Text-Only) */}
+      <Card>
+        <Card.Content>
+          <div {...stylex.props(styles.cardHeaderRow)}>
+            <div {...stylex.props(styles.titleGroup)}>
+              <PhoneIncoming size={18} />
+              <Card.Heading>{t('audio.incomingTitle')}</Card.Heading>
+              {settings.incomingEnabled && (
+                <Badge tone="information">
+                  <Badge.Label>
+                    {settings.incomingOutputMode === 'audio'
+                      ? t('audio.incomingModeAudio')
+                      : t('audio.incomingModeText')}
+                  </Badge.Label>
+                </Badge>
+              )}
+            </div>
+            <Switch>
+              <Switch.Label>{t('audio.incomingEnable')}</Switch.Label>
+              <Switch.Field
+                checked={settings.incomingEnabled}
+                onCheckedChange={(checked) =>
+                  void onUpdateSettings({ incomingEnabled: checked })
+                }
+              />
+            </Switch>
+          </div>
+          <Card.Description>{t('audio.incomingDesc')}</Card.Description>
+
+          {hasLoopbackRisk && selectedIncomingInput && (
+            <div {...stylex.props(styles.loopbackAlertWrap)}>
+              <Alert tone="warning" layout="horizontal">
+                <Alert.Icon stylex={styles.alertIcon}>
+                  <AlertTriangle size={18} />
+                </Alert.Icon>
+                <Alert.Content>
+                  <Alert.Heading>{t('audio.incomingLoopbackTitle')}</Alert.Heading>
+                  <Alert.Description>
+                    {t('audio.incomingLoopbackDesc', {
+                      device: selectedIncomingInput.label,
+                    })}
+                  </Alert.Description>
+                </Alert.Content>
+              </Alert>
+            </div>
+          )}
+
+          <Divider stylex={styles.dividerSpace} />
+
+          <div {...stylex.props(styles.sourceRow)}>
+            <Typography variant="bodySm" color="strong" weight="medium">
+              {t('audio.incomingSourceLabel')}
+            </Typography>
+            <SegmentedControl
+              value={settings.incomingCaptureSource}
+              onValueChange={(val) =>
+                void onUpdateSettings({
+                  incomingCaptureSource: val as IncomingCaptureSource,
+                })
+              }
+            >
+              <SegmentedControl.Item
+                value="system_audio"
+                disabled={!settings.incomingEnabled || !systemAudioTapSupported}
+              >
+                <SegmentedControl.Icon>
+                  <Laptop size={14} />
+                </SegmentedControl.Icon>
+                <SegmentedControl.Label>
+                  {t('audio.incomingSourceSystem')}
+                </SegmentedControl.Label>
+              </SegmentedControl.Item>
+              <SegmentedControl.Item value="device" disabled={!settings.incomingEnabled}>
+                <SegmentedControl.Icon>
+                  <Cable size={14} />
+                </SegmentedControl.Icon>
+                <SegmentedControl.Label>
+                  {t('audio.incomingSourceDevice')}
+                </SegmentedControl.Label>
+              </SegmentedControl.Item>
+            </SegmentedControl>
+          </div>
+
+          {systemAudioTapError && isSystemAudioMode && (
+            <div {...stylex.props(styles.loopbackAlertWrap)}>
+              <Alert tone="error" layout="horizontal">
+                <Alert.Icon stylex={styles.alertIcon}>
+                  <AlertTriangle size={18} />
+                </Alert.Icon>
+                <Alert.Content>
+                  <Alert.Heading>{t('alert.error.title')}</Alert.Heading>
+                  <Alert.Description>{systemAudioTapError}</Alert.Description>
+                  <Alert.Actions>
+                    <Button
+                      variant="secondary"
+                      size="small"
+                      onClick={() => void window.loomVoice.openAudioCaptureSettings()}
+                    >
+                      <Button.Label>{t('audio.openPrivacySettings')}</Button.Label>
+                    </Button>
+                  </Alert.Actions>
+                </Alert.Content>
+              </Alert>
+            </div>
+          )}
+
+          <div {...stylex.props(styles.gridTwo)}>
+            <div>
+              {isSystemAudioMode ? (
+                <div {...stylex.props(styles.systemTapInfoBox)}>
+                  <Typography variant="bodySm" color="strong">
+                    {t('audio.incomingSystemInfo')}
+                  </Typography>
+                </div>
+              ) : (
+                <Select
+                  value={settings.incomingInputDeviceId || undefined}
+                  onValueChange={(val) =>
+                    void onUpdateSettings({ incomingInputDeviceId: val })
+                  }
+                  disabled={!settings.incomingEnabled}
+                >
+                  <Select.Label>{t('audio.incomingInputLabel')}</Select.Label>
+                  <Select.Trigger placeholder={t('audio.incomingInputPlaceholder')} />
+                  <Select.Content>
+                    {inputDevices.map((d) => (
+                      <Select.Item key={d.deviceId} value={d.deviceId}>
+                        {d.isVirtual
+                          ? /virtual/i.test(d.label)
+                            ? `★ ${d.label}`
+                            : `★ ${d.label} (Virtual)`
+                          : d.label}
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select>
+              )}
+
+              <div {...stylex.props(styles.meterBlock)}>
+                <div {...stylex.props(styles.meterHeader)}>
+                  <Typography variant="captionMd" color="weak">
+                    {t('audio.incomingInputLevel')}
+                  </Typography>
+                  <Typography variant="captionMd" color="weak">
+                    {incomingInputPct}%
+                  </Typography>
+                </div>
+                <Progress value={incomingInputPct} />
+              </div>
+            </div>
+
+            <div>
+              <div {...stylex.props(styles.modeFieldWrap)}>
+                <Typography variant="bodySm" color="strong" weight="medium">
+                  {t('audio.incomingModeLabel')}
+                </Typography>
+                <SegmentedControl
+                  value={settings.incomingOutputMode}
+                  onValueChange={(val) =>
+                    void onUpdateSettings({
+                      incomingOutputMode: val as IncomingOutputMode,
+                    })
+                  }
+                >
+                  <SegmentedControl.Item value="audio" disabled={!settings.incomingEnabled}>
+                    <SegmentedControl.Icon>
+                      <Volume2 size={14} />
+                    </SegmentedControl.Icon>
+                    <SegmentedControl.Label>
+                      {t('audio.incomingModeAudio')}
+                    </SegmentedControl.Label>
+                  </SegmentedControl.Item>
+                  <SegmentedControl.Item value="text" disabled={!settings.incomingEnabled}>
+                    <SegmentedControl.Icon>
+                      <Subtitles size={14} />
+                    </SegmentedControl.Icon>
+                    <SegmentedControl.Label>
+                      {t('audio.incomingModeText')}
+                    </SegmentedControl.Label>
+                  </SegmentedControl.Item>
+                </SegmentedControl>
+              </div>
+
+              <div {...stylex.props(styles.meterBlock)}>
+                <div {...stylex.props(styles.meterHeader)}>
+                  <Typography variant="captionMd" color="weak">
+                    {t('audio.incomingOutputLevel')}
+                  </Typography>
+                  <Typography variant="captionMd" color="weak">
+                    {settings.incomingOutputMode === 'audio' ? `${incomingOutputPct}%` : '—'}
+                  </Typography>
+                </div>
+                <Progress
+                  value={settings.incomingOutputMode === 'audio' ? incomingOutputPct : 0}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div {...stylex.props(styles.monitorRow)}>
+            <Select
+              value={settings.incomingOutputDeviceId || undefined}
+              onValueChange={(val) =>
+                void onUpdateSettings({ incomingOutputDeviceId: val })
+              }
+              disabled={
+                !settings.incomingEnabled ||
+                (settings.incomingOutputMode === 'text' &&
+                  (isSystemAudioMode || !settings.incomingPassthroughEnabled))
+              }
+            >
+              <Select.Label>{t('audio.incomingOutputLabel')}</Select.Label>
+              <Select.Trigger placeholder={t('audio.incomingOutputPlaceholder')} />
+              <Select.Content>
+                {outputDevices
+                  .filter((d) => !d.isVirtual)
+                  .map((d) => (
+                    <Select.Item key={d.deviceId} value={d.deviceId}>
+                      {d.label}
+                    </Select.Item>
+                  ))}
+              </Select.Content>
+            </Select>
+
+            <Slider
+              label={
+                <span {...stylex.props(styles.titleGroup)}>
+                  <Speaker size={14} />
+                  {t('audio.incomingVolume')}
+                </span>
+              }
+              min={0}
+              max={100}
+              value={[Math.round(settings.incomingVolume * 100)]}
+              formatValue={(v) => `${v}%`}
+              disabled={
+                !settings.incomingEnabled || settings.incomingOutputMode !== 'audio'
+              }
+              onValueChange={([v]) =>
+                void onUpdateSettings({ incomingVolume: v / 100 })
+              }
+            />
+          </div>
+
+          {!isSystemAudioMode && (
+            <div {...stylex.props(styles.passthroughBox)}>
+              <div {...stylex.props(styles.passthroughHeader)}>
+                <div {...stylex.props(styles.passthroughText)}>
+                  <Typography variant="h6">
+                    {t('audio.incomingPassthroughLabel')}
+                  </Typography>
+                  <Typography variant="bodySm" color="weak">
+                    {t('audio.incomingPassthroughDesc')}
+                  </Typography>
+                </div>
+                <Switch>
+                  <Switch.Label>{t('audio.optional')}</Switch.Label>
+                  <Switch.Field
+                    checked={settings.incomingPassthroughEnabled}
+                    disabled={!settings.incomingEnabled}
+                    onCheckedChange={(checked) =>
+                      void onUpdateSettings({ incomingPassthroughEnabled: checked })
+                    }
+                  />
+                </Switch>
+              </div>
+
+              {settings.incomingPassthroughEnabled && (
+                <Slider
+                  label={
+                    <span {...stylex.props(styles.titleGroup)}>
+                      <Headphones size={14} />
+                      {t('audio.incomingPassthroughVolume')}
+                    </span>
+                  }
+                  min={0}
+                  max={100}
+                  value={[Math.round(settings.incomingPassthroughVolume * 100)]}
+                  formatValue={(v) => `${v}%`}
+                  disabled={!settings.incomingEnabled}
+                  onValueChange={([v]) =>
+                    void onUpdateSettings({ incomingPassthroughVolume: v / 100 })
+                  }
+                />
+              )}
+            </div>
+          )}
+        </Card.Content>
+      </Card>
+
+      {/* Card 3: Local Monitor for Your Own Translated Voice */}
       <Card>
         <Card.Content>
           <div {...stylex.props(styles.cardHeaderRow)}>

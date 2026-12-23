@@ -201,4 +201,57 @@ export const ar: TranslationDictionary = {
   'tray.hideOverlay': 'إخفاء النافذة العائمة',
   'tray.openMain': 'فتح النافذة الرئيسية',
   'tray.quit': 'إنهاء LoomVoice',
+
+  'incoming.label': 'ترجمة المكالمة الواردة',
+  'incoming.modeAudio': 'استماع',
+  'incoming.modeText': 'نص فقط',
+  'incoming.callMeter': 'المكالمة',
+  'incoming.setupRequired': 'اختر المدخل',
+
+  'transcript.filterAll': 'الكل',
+  'transcript.filterSelf': 'أنت',
+  'transcript.filterRemote': 'المكالمة',
+  'transcript.remote': 'المكالمة ({lang})',
+  'transcript.originalLabel': 'الأصل ({lang})',
+  'transcript.translating': 'جارٍ الترجمة...',
+  'transcript.emptyBidirectional':
+    'اتصل بـ Gemini Live لعرض المحادثة الفورية هنا: حديثك على اليمين وحديث المشاركين الآخرين على اليسار.',
+
+  'audio.incomingTitle': 'ترجمة صوت المكالمة الواردة (الآخرون)',
+  'audio.incomingEnable': 'ترجمة المكالمة',
+  'audio.incomingDesc':
+    'التقط صوت المشاركين الآخرين عبر مدخل صوتي افتراضي (مثل BlackHole 16ch أو Loopback) وترجمه إلى لغتك صوتياً أو كنص فقط.',
+  'audio.incomingInputLabel': 'مدخل صوت المكالمة (الآخرون)',
+  'audio.incomingInputPlaceholder': 'اختر الكابل الافتراضي للمكالمة...',
+  'audio.incomingInputLevel': 'صوت المكالمة الواردة (16 KHZ PCM)',
+  'audio.incomingModeLabel': 'طريقة إخراج الترجمة',
+  'audio.incomingModeAudio': 'استماع + نص',
+  'audio.incomingModeText': 'نص فقط',
+  'audio.incomingOutputLevel': 'الصوت المترجم الوارد (24 KHZ PCM)',
+  'audio.incomingOutputLabel': 'سماعات الرأس / السماعات (سماع المكالمة)',
+  'audio.incomingOutputPlaceholder': 'مخرج macOS الافتراضي...',
+  'audio.incomingVolume': 'مستوى صوت الترجمة الواردة',
+  'audio.incomingPassthroughLabel': 'سماع الصوت الأصلي للمكالمة (Passthrough)',
+  'audio.incomingPassthroughDesc':
+    'يمرر أيضاً صوت المكالمة الأصلي غير المترجم إلى سماعاتك. مفيد إذا كان Meet أو Teams يخرج مباشرة إلى الكابل الافتراضي.',
+  'audio.incomingPassthroughVolume': 'مستوى الصوت الأصلي',
+  'audio.incomingLoopbackTitle': 'تم اكتشاف حلقة صوتية محتملة',
+  'audio.incomingLoopbackDesc':
+    'اخترت نفس الجهاز الافتراضي ({device}) لمخرج صوتك ومدخل المكالمة. استخدم مسارين افتراضيين منفصلين (مثل BlackHole 2ch و BlackHole 16ch).',
+  'audio.incomingSourceLabel': 'مصدر التقاط صوت المكالمة',
+  'audio.incomingSourceSystem': 'صوت النظام (macOS)',
+  'audio.incomingSourceDevice': 'جهاز يدوي',
+  'audio.incomingSystemInfo':
+    'يلتقط صوت Meet أو Teams أو Zoom أو أي تطبيق مباشرة دون كابلات افتراضية أو تغيير السماعات، ويستثني تلقائياً صوت LoomVoice لمنع الصدى.',
+  'audio.openPrivacySettings': 'فتح إعدادات الخصوصية',
+
+  'gemini.incomingVoiceLabel': 'صوت المكالمة الواردة (الآخرون)',
+  'gemini.incomingVoicePlaceholder': 'اختر الصوت الوارد',
+
+  'overlay.remoteLabel': 'المكالمة ({lang})',
+  'overlay.selfLabel': 'أنت ({lang})',
+  'overlay.waitingRemote': 'في انتظار صوت المكالمة...',
+  'overlay.modeAudioShort': 'صوت',
+  'overlay.modeTextShort': 'نص',
+  'overlay.ariaToggleIncomingAudio': 'تبديل الصوت / النص فقط للمكالمة الواردة',
 };

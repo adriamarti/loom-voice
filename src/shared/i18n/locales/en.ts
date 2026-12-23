@@ -202,4 +202,57 @@ export const en: TranslationDictionary = {
   'tray.hideOverlay': 'Hide floating Overlay',
   'tray.openMain': 'Open main window',
   'tray.quit': 'Quit LoomVoice',
+
+  'incoming.label': 'Incoming call',
+  'incoming.modeAudio': 'Listen',
+  'incoming.modeText': 'Text only',
+  'incoming.callMeter': 'CALL',
+  'incoming.setupRequired': 'Pick call input',
+
+  'transcript.filterAll': 'All',
+  'transcript.filterSelf': 'You',
+  'transcript.filterRemote': 'Call',
+  'transcript.remote': 'Call ({lang})',
+  'transcript.originalLabel': 'Original ({lang})',
+  'transcript.translating': 'translating...',
+  'transcript.emptyBidirectional':
+    'Connect Gemini Live to see the real-time conversation here: your voice on the right and other participants on the left.',
+
+  'audio.incomingTitle': 'Incoming Call Translation (Others)',
+  'audio.incomingEnable': 'Translate call',
+  'audio.incomingDesc':
+    'Capture remote participants from a virtual audio input (e.g. BlackHole 16ch or Loopback) and translate them into your language as spoken audio or text only.',
+  'audio.incomingInputLabel': 'Incoming call audio input (others)',
+  'audio.incomingInputPlaceholder': 'Select the call virtual cable...',
+  'audio.incomingInputLevel': 'INCOMING CALL AUDIO (16 KHZ PCM)',
+  'audio.incomingModeLabel': 'Translation output mode',
+  'audio.incomingModeAudio': 'Listen + Text',
+  'audio.incomingModeText': 'Text only',
+  'audio.incomingOutputLevel': 'TRANSLATED CALL VOICE (24 KHZ PCM)',
+  'audio.incomingOutputLabel': 'Headphones / Speakers (hear call)',
+  'audio.incomingOutputPlaceholder': 'Default macOS output...',
+  'audio.incomingVolume': 'Incoming translation volume',
+  'audio.incomingPassthroughLabel': 'Hear original call audio (Passthrough)',
+  'audio.incomingPassthroughDesc':
+    'Also route the untranslated remote audio to your headphones. Useful if Meet or Teams outputs directly to the virtual cable without a Multi-Output Device.',
+  'audio.incomingPassthroughVolume': 'Original audio volume',
+  'audio.incomingLoopbackTitle': 'Potential audio feedback loop detected',
+  'audio.incomingLoopbackDesc':
+    'You selected the same virtual device ({device}) for both your outbound mic and incoming call input. Use two separate virtual buses (e.g. BlackHole 2ch and BlackHole 16ch) to prevent feedback.',
+  'audio.incomingSourceLabel': 'Incoming call capture source',
+  'audio.incomingSourceSystem': 'System audio (macOS)',
+  'audio.incomingSourceDevice': 'Manual device',
+  'audio.incomingSystemInfo':
+    'Captures Meet, Teams, Zoom, or any app directly with zero virtual cables or speaker changes. Automatically excludes LoomVoice’s own audio to prevent echo.',
+  'audio.openPrivacySettings': 'Open Privacy Settings',
+
+  'gemini.incomingVoiceLabel': 'Incoming call voice (others)',
+  'gemini.incomingVoicePlaceholder': 'Select incoming voice',
+
+  'overlay.remoteLabel': 'CALL ({lang})',
+  'overlay.selfLabel': 'YOU ({lang})',
+  'overlay.waitingRemote': 'Waiting for incoming call audio...',
+  'overlay.modeAudioShort': 'AUDIO',
+  'overlay.modeTextShort': 'TEXT',
+  'overlay.ariaToggleIncomingAudio': 'Toggle incoming call audio / text only',
 };

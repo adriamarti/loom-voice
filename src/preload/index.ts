@@ -72,6 +72,37 @@ const loomVoiceApi = {
     ipcRenderer.on(IPC_CHANNELS.AUDIO_OUTPUT_CHUNK, listener);
     return () => ipcRenderer.removeListener(IPC_CHANNELS.AUDIO_OUTPUT_CHUNK, listener);
   },
+  sendIncomingAudioChunk: (pcm16k: Uint8Array): void => {
+    ipcRenderer.send(IPC_CHANNELS.INCOMING_AUDIO_INPUT_CHUNK, pcm16k);
+  },
+  onIncomingAudioOutput: (cb: (chunk: AudioOutputChunk) => void): (() => void) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      payload: AudioOutputChunk
+    ) => {
+      const pcm =
+        payload.pcm instanceof Uint8Array
+          ? payload.pcm
+          : new Uint8Array(payload.pcm);
+      cb({
+        pcm,
+        sampleRate: payload.sampleRate || 24000,
+      });
+    };
+    ipcRenderer.on(IPC_CHANNELS.INCOMING_AUDIO_OUTPUT_CHUNK, listener);
+    return () =>
+      ipcRenderer.removeListener(IPC_CHANNELS.INCOMING_AUDIO_OUTPUT_CHUNK, listener);
+  },
+
+  startSystemAudioTap: (): Promise<boolean> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INCOMING_TAP_START),
+  stopSystemAudioTap: (): Promise<boolean> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INCOMING_TAP_STOP),
+  onSystemAudioTapLevel: (cb: (rms: number) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, rms: number) => cb(rms);
+    ipcRenderer.on(IPC_CHANNELS.INCOMING_TAP_LEVEL, listener);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.INCOMING_TAP_LEVEL, listener);
+  },
 
   // Runtime State & Transcripts
   getState: (): Promise<RuntimeState> =>
@@ -101,6 +132,8 @@ const loomVoiceApi = {
   // System
   openExternal: (url: string): Promise<void> =>
     ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_OPEN_EXTERNAL, url),
+  openAudioCaptureSettings: (): Promise<void> =>
+    ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_OPEN_AUDIO_CAPTURE_SETTINGS),
 };
 
 export type LoomVoiceApi = typeof loomVoiceApi;

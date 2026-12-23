@@ -5,14 +5,14 @@ export function createOverlayWindow(): BrowserWindow {
   const primaryDisplay = screen.getPrimaryDisplay();
   const { width: workW, height: workH, x: workX, y: workY } = primaryDisplay.workArea;
 
-  const overlayW = 460;
-  const overlayH = 210;
+  const overlayW = 480;
+  const overlayH = 240;
 
   const win = new BrowserWindow({
     width: overlayW,
     height: overlayH,
     minWidth: 340,
-    minHeight: 150,
+    minHeight: 160,
     x: Math.round(workX + workW - overlayW - 24),
     y: Math.round(workY + workH - overlayH - 24),
     show: false,

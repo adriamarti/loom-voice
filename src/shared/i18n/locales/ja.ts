@@ -202,4 +202,57 @@ export const ja: TranslationDictionary = {
   'tray.hideOverlay': 'オーバーレイを隠す',
   'tray.openMain': 'メインウィンドウを開く',
   'tray.quit': 'LoomVoice を終了',
+
+  'incoming.label': '通話の翻訳',
+  'incoming.modeAudio': '音声再生',
+  'incoming.modeText': 'テキストのみ',
+  'incoming.callMeter': '通話',
+  'incoming.setupRequired': '入力を選択',
+
+  'transcript.filterAll': 'すべて',
+  'transcript.filterSelf': 'あなた',
+  'transcript.filterRemote': '相手',
+  'transcript.remote': '相手（{lang}）',
+  'transcript.originalLabel': '原文（{lang}）',
+  'transcript.translating': '翻訳中...',
+  'transcript.emptyBidirectional':
+    'Gemini Live に接続すると、リアルタイムの会話が表示されます。あなたの発話は右側、相手の発話は左側に表示されます。',
+
+  'audio.incomingTitle': '着信・通話音声の翻訳（相手）',
+  'audio.incomingEnable': '通話を翻訳',
+  'audio.incomingDesc':
+    '仮想オーディオ入力（BlackHole 16ch や Loopback など）から相手の音声を取得し、自分の言語へ音声またはテキストのみで翻訳します。',
+  'audio.incomingInputLabel': '通話オーディオ入力（相手）',
+  'audio.incomingInputPlaceholder': '通話用の仮想ケーブルを選択...',
+  'audio.incomingInputLevel': '通話入力レベル（16 KHZ PCM）',
+  'audio.incomingModeLabel': '翻訳の出力方式',
+  'audio.incomingModeAudio': '音声 + テキスト',
+  'audio.incomingModeText': 'テキストのみ',
+  'audio.incomingOutputLevel': '翻訳された通話音声（24 KHZ PCM）',
+  'audio.incomingOutputLabel': 'ヘッドホン / スピーカー（通話再生）',
+  'audio.incomingOutputPlaceholder': 'macOS のデフォルト出力...',
+  'audio.incomingVolume': '通話翻訳の音量',
+  'audio.incomingPassthroughLabel': '元の通話音声も聴く（Passthrough）',
+  'audio.incomingPassthroughDesc':
+    '翻訳前の元の通話音声もヘッドホンへ流します。複数出力装置を使わず Meet や Teams を直接仮想ケーブルに出力している場合に便利です。',
+  'audio.incomingPassthroughVolume': '元音声の音量',
+  'audio.incomingLoopbackTitle': 'オーディオループの可能性があります',
+  'audio.incomingLoopbackDesc':
+    '送信出力と通話入力の両方に同じ仮想デバイス（{device}）が選ばれています。ハウリングを防ぐため別々の仮想バス（BlackHole 2ch と 16ch など）を使ってください。',
+  'audio.incomingSourceLabel': '通話オーディオの取得元',
+  'audio.incomingSourceSystem': 'システム音声（macOS）',
+  'audio.incomingSourceDevice': '手動デバイス',
+  'audio.incomingSystemInfo':
+    '仮想ケーブルやスピーカー設定の変更なしで Meet・Teams・Zoom などの音声を直接取得します。エコー防止のため LoomVoice 自身の音声は自動除外されます。',
+  'audio.openPrivacySettings': 'プライバシー設定を開く',
+
+  'gemini.incomingVoiceLabel': '通話翻訳の音声（相手）',
+  'gemini.incomingVoicePlaceholder': '相手の翻訳音声を選択',
+
+  'overlay.remoteLabel': '相手（{lang}）',
+  'overlay.selfLabel': 'あなた（{lang}）',
+  'overlay.waitingRemote': '通話音声を待機中...',
+  'overlay.modeAudioShort': '音声',
+  'overlay.modeTextShort': 'テキスト',
+  'overlay.ariaToggleIncomingAudio': '通話翻訳の音声 / テキストのみを切り替え',
 };

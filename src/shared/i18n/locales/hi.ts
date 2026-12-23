@@ -203,4 +203,57 @@ export const hi: TranslationDictionary = {
   'tray.hideOverlay': 'फ़्लोटिंग ओवरले छिपाएँ',
   'tray.openMain': 'मुख्य विंडो खोलें',
   'tray.quit': 'LoomVoice बंद करें',
+
+  'incoming.label': 'इनकमिंग कॉल',
+  'incoming.modeAudio': 'सुनें',
+  'incoming.modeText': 'केवल टेक्स्ट',
+  'incoming.callMeter': 'कॉल',
+  'incoming.setupRequired': 'इनपुट चुनें',
+
+  'transcript.filterAll': 'सभी',
+  'transcript.filterSelf': 'आप',
+  'transcript.filterRemote': 'कॉल',
+  'transcript.remote': 'कॉल ({lang})',
+  'transcript.originalLabel': 'मूल ({lang})',
+  'transcript.translating': 'अनुवाद हो रहा है...',
+  'transcript.emptyBidirectional':
+    'रीयल-टाइम बातचीत देखने के लिए Gemini Live कनेक्ट करें: आपकी बात दाईं ओर और अन्य प्रतिभागियों की बात बाईं ओर दिखेगी।',
+
+  'audio.incomingTitle': 'इनकमिंग कॉल अनुवाद (अन्य प्रतिभागी)',
+  'audio.incomingEnable': 'कॉल का अनुवाद करें',
+  'audio.incomingDesc':
+    'वर्चुअल ऑडियो इनपुट (जैसे BlackHole 16ch या Loopback) से अन्य प्रतिभागियों की आवाज़ कैप्चर करें और उसे अपनी भाषा में ऑडियो या केवल टेक्स्ट में अनुवाद करें।',
+  'audio.incomingInputLabel': 'इनकमिंग कॉल ऑडियो इनपुट (अन्य)',
+  'audio.incomingInputPlaceholder': 'कॉल वर्चुअल केबल चुनें...',
+  'audio.incomingInputLevel': 'इनकमिंग कॉल ऑडियो (16 KHZ PCM)',
+  'audio.incomingModeLabel': 'अनुवाद आउटपुट मोड',
+  'audio.incomingModeAudio': 'सुनें + टेक्स्ट',
+  'audio.incomingModeText': 'केवल टेक्स्ट',
+  'audio.incomingOutputLevel': 'अनुवादित कॉल आवाज़ (24 KHZ PCM)',
+  'audio.incomingOutputLabel': 'हेडफ़ोन / स्पीकर (कॉल सुनें)',
+  'audio.incomingOutputPlaceholder': 'डिफ़ॉल्ट macOS आउटपुट...',
+  'audio.incomingVolume': 'इनकमिंग अनुवाद वॉल्यूम',
+  'audio.incomingPassthroughLabel': 'कॉल का मूल ऑडियो सुनें (Passthrough)',
+  'audio.incomingPassthroughDesc':
+    'बिना अनुवाद वाली मूल कॉल आवाज़ भी हेडफ़ोन में भेजता है। यदि Meet या Teams सीधे वर्चुअल केबल पर आउटपुट करता है तो उपयोगी।',
+  'audio.incomingPassthroughVolume': 'मूल ऑडियो वॉल्यूम',
+  'audio.incomingLoopbackTitle': 'संभावित ऑडियो फ़ीडबैक लूप का पता चला',
+  'audio.incomingLoopbackDesc':
+    'आपने अपने आउटपुट और कॉल इनपुट दोनों के लिए एक ही वर्चुअल डिवाइस ({device}) चुना है। इको रोकने के लिए दो अलग वर्चुअल बस (जैसे BlackHole 2ch और BlackHole 16ch) चुनें।',
+  'audio.incomingSourceLabel': 'इनकमिंग कॉल कैप्चर स्रोत',
+  'audio.incomingSourceSystem': 'सिस्टम ऑडियो (macOS)',
+  'audio.incomingSourceDevice': 'मैनुअल डिवाइस',
+  'audio.incomingSystemInfo':
+    'बिना वर्चुअल केबल या स्पीकर बदले सीधे Meet, Teams, Zoom या किसी भी ऐप का ऑडियो कैप्चर करता है। इको रोकने के लिए LoomVoice का अपना ऑडियो स्वतः हटा देता है।',
+  'audio.openPrivacySettings': 'गोपनीयता सेटिंग्स खोलें',
+
+  'gemini.incomingVoiceLabel': 'इनकमिंग कॉल आवाज़ (अन्य)',
+  'gemini.incomingVoicePlaceholder': 'इनकमिंग आवाज़ चुनें',
+
+  'overlay.remoteLabel': 'कॉल ({lang})',
+  'overlay.selfLabel': 'आप ({lang})',
+  'overlay.waitingRemote': 'कॉल ऑडियो की प्रतीक्षा है...',
+  'overlay.modeAudioShort': 'ऑडियो',
+  'overlay.modeTextShort': 'टेक्स्ट',
+  'overlay.ariaToggleIncomingAudio': 'इनकमिंग कॉल ऑडियो / केवल टेक्स्ट बदलें',
 };

@@ -32,11 +32,44 @@ export function classifyVirtualDevice(label: string): {
   return { isVirtual: false, isRecommendedVirtual: false };
 }
 
+export function isSameVirtualAudioBus(
+  inputDevice: AudioDeviceInfo | undefined,
+  outputDevice: AudioDeviceInfo | undefined
+): boolean {
+  if (!inputDevice || !outputDevice) return false;
+  if (!inputDevice.isVirtual || !outputDevice.isVirtual) return false;
+  const normalize = (label: string) =>
+    label
+      .toLowerCase()
+      .replace(/\(virtual\)/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const a = normalize(inputDevice.label);
+  const b = normalize(outputDevice.label);
+  return a.length > 0 && a === b;
+}
+
+export function findRecommendedIncomingInput(
+  inputs: AudioDeviceInfo[],
+  outboundOutput?: AudioDeviceInfo | null
+): AudioDeviceInfo | null {
+  const safeVirtuals = inputs.filter(
+    (d) => d.isVirtual && !isSameVirtualAudioBus(d, outboundOutput ?? undefined)
+  );
+  return (
+    safeVirtuals.find((d) => d.isRecommendedVirtual) ??
+    safeVirtuals[0] ??
+    null
+  );
+}
+
 export interface EnumeratedAudioDevices {
   inputs: AudioDeviceInfo[];
   outputs: AudioDeviceInfo[];
   recommendedVirtualOutput: AudioDeviceInfo | null;
+  recommendedVirtualInput: AudioDeviceInfo | null;
   hasVirtualOutput: boolean;
+  hasVirtualInput: boolean;
 }
 
 export async function enumerateAudioDevices(
@@ -47,7 +80,9 @@ export async function enumerateAudioDevices(
       inputs: [],
       outputs: [],
       recommendedVirtualOutput: null,
+      recommendedVirtualInput: null,
       hasVirtualOutput: false,
+      hasVirtualInput: false,
     };
   }
 
@@ -108,10 +143,17 @@ export async function enumerateAudioDevices(
     outputs.find((d) => d.isVirtual) ??
     null;
 
+  const recommendedVirtualInput = findRecommendedIncomingInput(
+    inputs,
+    recommendedVirtualOutput
+  );
+
   return {
     inputs,
     outputs,
     recommendedVirtualOutput,
+    recommendedVirtualInput,
     hasVirtualOutput: recommendedVirtualOutput !== null,
+    hasVirtualInput: inputs.some((d) => d.isVirtual),
   };
 }

@@ -11,6 +11,8 @@ export interface IpcContext {
   sessionManager: SessionManager;
   onSettingsUpdated: (settings: AppSettings) => void;
   onToggleOverlay: (explicitVisible?: boolean) => boolean;
+  onStartSystemAudioTap: () => boolean;
+  onStopSystemAudioTap: () => void;
 }
 
 export function getMacMicPermissionStatus(): MicPermissionStatus {
@@ -74,6 +76,9 @@ export function registerIpcHandlers(ctx: IpcContext): void {
 
   ipcMain.handle(IPC_CHANNELS.SESSION_CONNECT, async () => {
     const settings = ctx.settingsStore.get();
+    if (settings.incomingEnabled && settings.incomingCaptureSource === 'system_audio') {
+      ctx.onStartSystemAudioTap();
+    }
     await ctx.sessionManager.connect(settings);
     return ctx.sessionManager.getState();
   });
@@ -109,6 +114,14 @@ export function registerIpcHandlers(ctx: IpcContext): void {
     }
   });
 
+  ipcMain.on(IPC_CHANNELS.INCOMING_AUDIO_INPUT_CHUNK, (_event, chunk: unknown) => {
+    if (chunk instanceof Uint8Array) {
+      ctx.sessionManager.handleIncomingAudioChunk(
+        new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength)
+      );
+    }
+  });
+
   ipcMain.handle(IPC_CHANNELS.STATE_GET, () => ctx.sessionManager.getState());
 
   ipcMain.handle(IPC_CHANNELS.TRANSCRIPT_HISTORY_GET, () =>
@@ -126,9 +139,24 @@ export function registerIpcHandlers(ctx: IpcContext): void {
     ctx.onToggleOverlay(visible)
   );
 
+  ipcMain.handle(IPC_CHANNELS.INCOMING_TAP_START, () => ctx.onStartSystemAudioTap());
+
+  ipcMain.handle(IPC_CHANNELS.INCOMING_TAP_STOP, () => {
+    ctx.onStopSystemAudioTap();
+    return true;
+  });
+
   ipcMain.handle(IPC_CHANNELS.SYSTEM_OPEN_EXTERNAL, async (_event, url: string) => {
     if (/^https?:\/\//i.test(url)) {
       await shell.openExternal(url);
+    }
+  });
+
+  ipcMain.handle(IPC_CHANNELS.SYSTEM_OPEN_AUDIO_CAPTURE_SETTINGS, async () => {
+    if (process.platform === 'darwin') {
+      await shell.openExternal(
+        'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture'
+      );
     }
   });
 }

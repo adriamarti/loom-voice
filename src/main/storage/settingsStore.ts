@@ -61,6 +61,19 @@ export class SettingsStore {
           DEFAULT_APP_SETTINGS.targetLanguage
         ),
         voiceName: normalizeVoiceName(parsed.voiceName, DEFAULT_APP_SETTINGS.voiceName),
+        incomingVoiceName: normalizeVoiceName(
+          parsed.incomingVoiceName,
+          DEFAULT_APP_SETTINGS.incomingVoiceName
+        ),
+        incomingOutputMode:
+          parsed.incomingOutputMode === 'text' || parsed.incomingOutputMode === 'audio'
+            ? parsed.incomingOutputMode
+            : DEFAULT_APP_SETTINGS.incomingOutputMode,
+        incomingCaptureSource:
+          parsed.incomingCaptureSource === 'device' ||
+          parsed.incomingCaptureSource === 'system_audio'
+            ? parsed.incomingCaptureSource
+            : DEFAULT_APP_SETTINGS.incomingCaptureSource,
         shortcuts: {
           ...DEFAULT_APP_SETTINGS.shortcuts,
           ...(parsed.shortcuts ?? {}),
