@@ -172,7 +172,32 @@ export interface AudioDeviceInfo {
   kind: 'audioinput' | 'audiooutput';
   isVirtual: boolean;
   isRecommendedVirtual: boolean;
+  isLoomVoiceVirtual?: boolean;
 }
+
+export interface CapturableAppInfo {
+  bundleId: string;
+  name: string;
+  isPlayingAudio: boolean;
+  isMeetingApp: boolean;
+}
+
+export interface VirtualDriverStatus {
+  supported: boolean;
+  installed: boolean;
+  needsUpdate: boolean;
+  installedVersion?: string;
+  bundledVersion?: string;
+  installing: boolean;
+  error?: string;
+}
+
+export const DEFAULT_VIRTUAL_DRIVER_STATUS: VirtualDriverStatus = {
+  supported: false,
+  installed: false,
+  needsUpdate: false,
+  installing: false,
+};
 
 export interface TranscriptEntry {
   id: string;
@@ -182,6 +207,28 @@ export interface TranscriptEntry {
   isFinal: boolean;
   timestamp: number;
   language?: string;
+}
+
+export interface SavedConversation {
+  id: string;
+  startedAt: number;
+  endedAt: number;
+  durationSec: number;
+  sourceLanguage: string;
+  targetLanguage: string;
+  incomingEnabled: boolean;
+  incomingSourceLabel: string;
+  incomingTargetAppBundleId?: string;
+  model: string;
+  estimatedCostUsd: number;
+  entries: TranscriptEntry[];
+}
+
+export interface PdfExportResult {
+  saved: boolean;
+  canceled?: boolean;
+  filePath?: string;
+  error?: string;
 }
 
 export interface ShortcutSettings {
@@ -199,10 +246,13 @@ export interface AppSettings {
   monitorVolume: number;
   incomingEnabled: boolean;
   incomingCaptureSource: IncomingCaptureSource;
+  incomingTargetAppBundleId: string;
   incomingInputDeviceId: string;
   incomingOutputMode: IncomingOutputMode;
   incomingOutputDeviceId: string;
   incomingVolume: number;
+  incomingDuckingEnabled: boolean;
+  incomingOriginalVolume: number;
   incomingPassthroughEnabled: boolean;
   incomingPassthroughVolume: number;
   incomingVoiceName: GeminiVoiceName;
@@ -231,10 +281,13 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   monitorVolume: 0.35,
   incomingEnabled: false,
   incomingCaptureSource: 'system_audio',
+  incomingTargetAppBundleId: '',
   incomingInputDeviceId: '',
   incomingOutputMode: 'audio',
   incomingOutputDeviceId: '',
   incomingVolume: 0.85,
+  incomingDuckingEnabled: true,
+  incomingOriginalVolume: 0.2,
   incomingPassthroughEnabled: false,
   incomingPassthroughVolume: 0.35,
   incomingVoiceName: 'auto',
@@ -279,6 +332,7 @@ export interface RuntimeState {
   systemAudioTapSupported: boolean;
   systemAudioTapActive: boolean;
   systemAudioTapError?: string;
+  virtualDriver: VirtualDriverStatus;
   overlayVisible: boolean;
   metrics: SessionMetrics;
 }

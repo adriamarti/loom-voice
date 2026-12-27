@@ -10,21 +10,21 @@ export const fr: TranslationDictionary = {
   'header.hideOverlay': 'Masquer Overlay',
   'header.connect': 'Démarrer la traduction',
   'header.disconnect': 'Déconnecter',
+  'header.guideTooltip': 'Guide d’utilisation',
 
   'alert.micDenied.title': 'Accès au microphone refusé',
   'alert.micDenied.desc':
     'Activez l’autorisation du microphone pour LoomVoice dans Réglages Système → Confidentialité et sécurité → Microphone.',
   'alert.noApiKey.title': 'Configurez votre clé API Gemini pour traduire',
   'alert.noApiKey.desc':
-    'Vous pouvez tester le routage audio (Bypass vers BlackHole) sans clé, ou créer une clé API Google AI Studio et la coller ci-dessous.',
+    'Vous pouvez tester le routage audio (Bypass vers le microphone virtuel) sans clé, ou créer une clé API Google AI Studio et la coller ci-dessous.',
   'alert.noApiKey.enterBtn': 'Saisir la clé API',
   'alert.noApiKey.getBtn': 'Obtenir une clé API',
   'alert.error.title': 'Incident détecté',
-  'alert.noVirtual.title': 'Aucun périphérique audio virtuel détecté (BlackHole)',
+  'alert.noVirtual.title': 'Microphone virtuel LoomVoice non détecté',
   'alert.noVirtual.desc':
-    'Pour envoyer votre voix traduite comme microphone dans Google Meet ou Teams sur macOS, installez BlackHole 2ch depuis le Terminal puis cliquez sur Réanalyser :',
+    'Pour envoyer votre voix traduite comme microphone dans Google Meet, Teams ou Zoom, installez un périphérique audio virtuel puis cliquez sur Réanalyser.',
   'alert.noVirtual.rescan': 'Réanalyser',
-  'alert.noVirtual.website': 'Site BlackHole',
 
   'mode.translate': 'Traduire',
   'mode.bypass': 'Bypass (⌘⇧B)',
@@ -70,7 +70,7 @@ export const fr: TranslationDictionary = {
   'audio.inputPlaceholder': 'Sélectionnez votre microphone...',
   'audio.inputLevel': 'NIVEAU D’ENTRÉE (16 KHZ PCM)',
   'audio.outputLabel': 'Sortie virtuelle (micro dans Meet / Teams)',
-  'audio.outputPlaceholder': 'Sélectionnez BlackHole 2ch...',
+  'audio.outputPlaceholder': 'Sélectionnez LoomVoice...',
   'audio.outputLevel': 'SORTIE TRADUITE (24 KHZ PCM)',
   'audio.echoCancellation': 'Annulation d’écho',
   'audio.noiseSuppression': 'Réduction du bruit',
@@ -88,6 +88,10 @@ export const fr: TranslationDictionary = {
   'app.uiLanguageDesc':
     'Choisissez la langue des menus, contrôles et de l’overlay de LoomVoice (indépendante des langues de traduction).',
   'app.uiLanguageLabel': 'Langue de l’app',
+  'app.guideTitle': 'Guide d’utilisation et aide',
+  'app.guideDesc':
+    'Instructions pas à pas pour configurer LoomVoice, le microphone virtuel natif, le mode doublage et l’export PDF.',
+  'app.guideOpenBtn': 'Ouvrir le guide',
   'translator.providerTitle': 'Fournisseur de traduction',
   'translator.providerDesc':
     'Choisissez le moteur IA pour la traduction vocale en temps réel. D’autres fournisseurs seront activés prochainement.',
@@ -118,7 +122,7 @@ export const fr: TranslationDictionary = {
   'gemini.voicePlaceholder': 'Sélectionner une voix',
   'gemini.voiceSamplesTitle': 'Écouter les échantillons de voix',
   'gemini.voiceSamplesHelp':
-    'Joue instantanément un extrait local pré-enregistré de chaque voix sur vos haut-parleurs ou votre casque (jamais sur BlackHole), sans appel API.',
+    'Joue instantanément un extrait local pré-enregistré de chaque voix sur vos haut-parleurs ou votre casque (jamais sur le microphone virtuel), sans appel API.',
   'gemini.voiceOwnActive': 'Réplication de votre voix active',
   'gemini.voicePlayTooltip': 'Écouter {voice}',
   'gemini.voiceStopTooltip': 'Arrêter l’extrait',
@@ -209,6 +213,11 @@ export const fr: TranslationDictionary = {
   'incoming.modeText': 'Texte seul',
   'incoming.callMeter': 'APPEL',
   'incoming.setupRequired': 'Choisir l’entrée',
+  'incoming.targetAppLabel': 'App à capturer',
+  'incoming.targetAppAll': 'Tout le système',
+  'incoming.targetAppRefreshAria': 'Actualiser les apps ouvertes',
+  'incoming.targetAppHint':
+    'Choisissez votre app de visioconférence pour ignorer les notifications ou la musique des autres apps, ou laissez « Tout le système ».',
 
   'transcript.filterAll': 'Tous',
   'transcript.filterSelf': 'Vous',
@@ -222,7 +231,7 @@ export const fr: TranslationDictionary = {
   'audio.incomingTitle': 'Traduction de l’appel entrant (Autres)',
   'audio.incomingEnable': 'Traduire l’appel',
   'audio.incomingDesc':
-    'Capturez l’audio des autres participants via une entrée virtuelle (ex. BlackHole 16ch ou Loopback) et traduisez-le en voix ou en texte seul.',
+    'Capturez l’audio des autres participants directement depuis l’audio système macOS (ou une entrée virtuelle) et traduisez-le en voix ou en texte seul.',
   'audio.incomingInputLabel': 'Entrée audio de l’appel (autres)',
   'audio.incomingInputPlaceholder': 'Sélectionnez le câble virtuel de l’appel...',
   'audio.incomingInputLevel': 'AUDIO DE L’APPEL (16 KHZ PCM)',
@@ -233,19 +242,45 @@ export const fr: TranslationDictionary = {
   'audio.incomingOutputLabel': 'Casque / Haut-parleurs (écouter l’appel)',
   'audio.incomingOutputPlaceholder': 'Sortie macOS par défaut...',
   'audio.incomingVolume': 'Volume traduction entrante',
+  'audio.incomingDuckingLabel': 'Mode doublage (baisser l’audio original)',
+  'audio.incomingDuckingDesc':
+    'En mode Écouter, baisse le son original de l’appel en arrière-plan dans votre casque pour faire ressortir la traduction. Réglez à 0 % pour n’entendre que la traduction.',
+  'audio.incomingDuckingToggle': 'Actif',
+  'audio.incomingOriginalVolume': 'Volume de la voix originale (fond)',
   'audio.incomingPassthroughLabel': 'Écouter l’audio original de l’appel (Passthrough)',
   'audio.incomingPassthroughDesc':
     'Achemine aussi la voix originale non traduite vers votre casque. Utile si Meet ou Teams utilise directement le câble virtuel sans sortie multiple.',
   'audio.incomingPassthroughVolume': 'Volume audio original',
   'audio.incomingLoopbackTitle': 'Boucle audio potentielle détectée',
   'audio.incomingLoopbackDesc':
-    'Vous avez choisi le même périphérique virtuel ({device}) pour votre sortie et l’entrée de l’appel. Utilisez deux bus virtuels distincts (ex. BlackHole 2ch et BlackHole 16ch).',
+    'Vous avez choisi le même périphérique virtuel ({device}) pour votre sortie et l’entrée de l’appel. Utilisez la capture audio système native ou deux bus virtuels distincts.',
   'audio.incomingSourceLabel': 'Source de capture de l’appel',
   'audio.incomingSourceSystem': 'Audio système (macOS)',
   'audio.incomingSourceDevice': 'Périphérique manuel',
   'audio.incomingSystemInfo':
     'Capture directement Meet, Teams, Zoom ou toute app sans câble virtuel ni réglage de haut-parleurs. Exclut automatiquement l’audio de LoomVoice pour éviter tout écho.',
   'audio.openPrivacySettings': 'Ouvrir les réglages de confidentialité',
+
+  'driver.installTitle': 'Installez le microphone virtuel LoomVoice',
+  'driver.updateTitle': 'Mise à jour du pilote LoomVoice disponible',
+  'driver.installDesc':
+    'Installez en un clic le pilote audio natif macOS pour sélectionner « LoomVoice » directement comme microphone dans Google Meet, Teams ou Zoom.',
+  'driver.installBtn': 'Installer le pilote LoomVoice',
+  'driver.updateBtn': 'Mettre à jour le pilote LoomVoice',
+  'driver.installing': 'Installation du pilote...',
+  'driver.installedBadge': 'Pilote LoomVoice actif',
+  'driver.uninstallBtn': 'Désinstaller le pilote',
+
+  'preflight.title': 'Impossible de démarrer la traduction pour le moment',
+  'preflight.missingApiKey': 'Configurez votre clé API Gemini dans « Paramètres du traducteur ».',
+  'preflight.missingDriver':
+    'Installez le microphone virtuel LoomVoice dans « Audio » pour transmettre votre voix traduite.',
+  'preflight.micDenied':
+    'Autorisez l’accès au microphone pour LoomVoice dans les Réglages Système de macOS.',
+  'preflight.missingIncomingDevice':
+    'Sélectionnez un périphérique d’entrée pour l’appel entrant dans « Audio » (ou utilisez Audio système).',
+  'preflight.goToAudio': 'Aller à Audio',
+  'preflight.dismissAria': 'Fermer l’avertissement',
 
   'gemini.incomingVoiceLabel': 'Voix de l’appel entrant (autres)',
   'gemini.incomingVoicePlaceholder': 'Sélectionner la voix entrante',
@@ -256,4 +291,30 @@ export const fr: TranslationDictionary = {
   'overlay.modeAudioShort': 'VOIX',
   'overlay.modeTextShort': 'TEXTE',
   'overlay.ariaToggleIncomingAudio': 'Basculer audio / texte seul pour l’appel entrant',
+
+  'tabs.history': 'Historique ({count})',
+  'history.title': 'Conversations récentes',
+  'history.capacityBadge': '{count} / {max} enregistrées',
+  'history.clearAll': 'Effacer l’historique',
+  'history.emptyTitle': 'Aucune conversation enregistrée pour le moment.',
+  'history.emptyHint':
+    'LoomVoice conserve automatiquement vos 10 derniers appels traduits à la déconnexion pour les consulter ou les exporter en PDF.',
+  'history.exportPdf': 'Exporter en PDF',
+  'history.exportingPdf': 'Exportation...',
+  'history.exportedNotice': 'PDF exporté avec succès',
+  'history.openPdf': 'Ouvrir le PDF',
+  'history.showTranscript': 'Voir la transcription',
+  'history.hideTranscript': 'Masquer',
+  'history.deleteAria': 'Supprimer la conversation',
+  'history.turnsCount': '{count} échanges',
+
+  'pdf.documentTitle': 'Transcription d’appel traduit',
+  'pdf.outboundOnly': 'Sortant uniquement (Votre micro)',
+  'pdf.pageLabel': 'Page',
+  'pdf.metaLanguages': 'Langues',
+  'pdf.metaRemoteSource': 'Source audio distante',
+  'pdf.metaDuration': 'Durée',
+  'pdf.metaModel': 'Modèle',
+  'pdf.transcriptSection': 'Transcription de la conversation ({count})',
+  'pdf.saveDialogTitle': 'Exporter la transcription de l’appel en PDF',
 };

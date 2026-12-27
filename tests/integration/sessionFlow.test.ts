@@ -3,6 +3,7 @@ import {
   DEFAULT_APP_SETTINGS,
   type AudioOutputChunk,
   type RuntimeState,
+  type SavedConversation,
   type TranscriptEntry,
 } from '@shared/types';
 import type {
@@ -275,5 +276,153 @@ describe('SessionManager integration flow', () => {
     expect(textOnlyCost).toBeCloseTo(0.00551, 4);
     expect(textOnlyCost).toBeLessThan(audioCost / 3);
     expect(vi.isMockFunction(estimateGeminiAudioCostUsd)).toBe(false);
+  });
+
+  it('auto-saves a conversation once on disconnect with remote source metadata and resets on next call', async () => {
+    const outboundProvider = new MockTranslationProvider();
+    const inboundProvider = new MockTranslationProvider();
+    const endedConversations: SavedConversation[] = [];
+
+    const manager = new SessionManager(
+      outboundProvider,
+      {
+        onStateChanged: () => {},
+        onAudioOutput: () => {},
+        onTranscript: () => {},
+        onConversationEnded: (conv) => endedConversations.push(conv),
+        resolveIncomingSourceLabel: (s) =>
+          s.incomingTargetAppBundleId === 'us.zoom.xos' ? 'Zoom' : 'All system audio',
+      },
+      inboundProvider
+    );
+
+    await manager.connect({
+      ...DEFAULT_APP_SETTINGS,
+      sourceLanguage: 'es',
+      targetLanguage: 'en',
+      incomingEnabled: true,
+      incomingTargetAppBundleId: 'us.zoom.xos',
+    });
+
+    outboundProvider.callbacks?.onTranscript({
+      direction: 'input',
+      text: 'Buenos días',
+      isFinal: true,
+    });
+    outboundProvider.callbacks?.onTranscript({
+      direction: 'output',
+      text: 'Good morning',
+      isFinal: true,
+    });
+
+    await manager.disconnect();
+    expect(endedConversations).toHaveLength(1);
+    expect(endedConversations[0].incomingSourceLabel).toBe('Zoom');
+    expect(endedConversations[0].entries).toHaveLength(2);
+
+    // Calling disconnect/finalize again does not duplicate the saved conversation
+    await manager.disconnect();
+    expect(endedConversations).toHaveLength(1);
+
+    // Starting a second call begins with a clean transcript history
+    await manager.connect({
+      ...DEFAULT_APP_SETTINGS,
+      incomingEnabled: false,
+    });
+    expect(manager.getTranscriptHistory()).toHaveLength(0);
+    await manager.disconnect();
+    // Empty second call should not be saved
+    expect(endedConversations).toHaveLength(1);
+  });
+
+  it('splits continuous non-final streaming chunks into separate chronological turns across pauses and speaker switches', async () => {
+    vi.useFakeTimers();
+    try {
+      const outboundProvider = new MockTranslationProvider();
+      const inboundProvider = new MockTranslationProvider();
+      const manager = new SessionManager(
+        outboundProvider,
+        {
+          onStateChanged: () => {},
+          onAudioOutput: () => {},
+          onTranscript: () => {},
+        },
+        inboundProvider
+      );
+
+      await manager.connect({
+        ...DEFAULT_APP_SETTINGS,
+        sourceLanguage: 'es',
+        targetLanguage: 'en',
+        incomingEnabled: true,
+        incomingOutputMode: 'audio',
+      });
+
+      // Turn 1: remote speaks (without finished/isFinal=true)
+      inboundProvider.callbacks?.onTranscript({
+        direction: 'input',
+        text: 'Hello everyone',
+        isFinal: false,
+      });
+      inboundProvider.callbacks?.onTranscript({
+        direction: 'output',
+        text: 'Hola a todos',
+        isFinal: false,
+      });
+
+      // Pause 2.5s -> remote turn auto-finalizes
+      vi.advanceTimersByTime(2500);
+
+      // Turn 2: self responds (without isFinal=true)
+      outboundProvider.callbacks?.onTranscript({
+        direction: 'input',
+        text: 'Hola, qué tal',
+        isFinal: false,
+      });
+      outboundProvider.callbacks?.onTranscript({
+        direction: 'output',
+        text: 'Hi, how are you',
+        isFinal: false,
+      });
+
+      // Pause 2.5s -> self turn auto-finalizes
+      vi.advanceTimersByTime(2500);
+
+      // Turn 3: remote speaks again -> MUST create a new bubble below Turn 2
+      inboundProvider.callbacks?.onTranscript({
+        direction: 'input',
+        text: 'Ready to start?',
+        isFinal: false,
+      });
+      inboundProvider.callbacks?.onTranscript({
+        direction: 'output',
+        text: '¿Listos para empezar?',
+        isFinal: false,
+      });
+
+      const history = manager.getTranscriptHistory();
+      expect(history).toHaveLength(6);
+      expect(history.map((e) => `${e.speaker}:${e.direction}:${e.text}`)).toEqual([
+        'remote:input:Hello everyone',
+        'remote:output:Hola a todos',
+        'self:input:Hola, qué tal',
+        'self:output:Hi, how are you',
+        'remote:input:Ready to start?',
+        'remote:output:¿Listos para empezar?',
+      ]);
+      expect(history[0].isFinal).toBe(true);
+      expect(history[1].isFinal).toBe(true);
+      expect(history[2].isFinal).toBe(true);
+      expect(history[3].isFinal).toBe(true);
+      expect(history[4].isFinal).toBe(false);
+      expect(history[5].isFinal).toBe(false);
+
+      await manager.disconnect();
+      // Disconnect finalizes remaining open turns
+      expect(manager.getTranscriptHistory()[4].isFinal).toBe(true);
+      expect(manager.getTranscriptHistory()[5].isFinal).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

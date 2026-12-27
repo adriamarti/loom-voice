@@ -7,14 +7,21 @@ import {
 } from '../../src/renderer/src/audio/DeviceManager';
 
 describe('classifyVirtualDevice', () => {
-  it('marks LoomVoice Virtual Mic and BlackHole as recommended virtual devices', () => {
+  it('marks LoomVoice as top-priority native virtual device', () => {
+    expect(classifyVirtualDevice('LoomVoice')).toEqual({
+      isVirtual: true,
+      isRecommendedVirtual: true,
+      isLoomVoiceVirtual: true,
+    });
     expect(classifyVirtualDevice('LoomVoice Virtual Mic')).toEqual({
       isVirtual: true,
       isRecommendedVirtual: true,
+      isLoomVoiceVirtual: true,
     });
-    expect(classifyVirtualDevice('BlackHole 2ch (Virtual)')).toEqual({
+    expect(classifyVirtualDevice('Virtual Audio Device')).toEqual({
       isVirtual: true,
-      isRecommendedVirtual: true,
+      isRecommendedVirtual: false,
+      isLoomVoiceVirtual: false,
     });
   });
 
@@ -22,10 +29,12 @@ describe('classifyVirtualDevice', () => {
     expect(classifyVirtualDevice('Loopback Audio')).toEqual({
       isVirtual: true,
       isRecommendedVirtual: false,
+      isLoomVoiceVirtual: false,
     });
     expect(classifyVirtualDevice('CABLE Input (VB-Audio Virtual Cable)')).toEqual({
       isVirtual: true,
       isRecommendedVirtual: false,
+      isLoomVoiceVirtual: false,
     });
   });
 
@@ -33,35 +42,39 @@ describe('classifyVirtualDevice', () => {
     expect(classifyVirtualDevice('MacBook Pro Microphone')).toEqual({
       isVirtual: false,
       isRecommendedVirtual: false,
+      isLoomVoiceVirtual: false,
     });
     expect(classifyVirtualDevice('AirPods Pro')).toEqual({
       isVirtual: false,
       isRecommendedVirtual: false,
+      isLoomVoiceVirtual: false,
     });
   });
 });
 
 describe('incoming virtual audio bus safety', () => {
-  const bh2Out: AudioDeviceInfo = {
-    deviceId: 'bh2-out',
-    label: 'BlackHole 2ch (Virtual)',
+  const lvOut: AudioDeviceInfo = {
+    deviceId: 'lv-out',
+    label: 'LoomVoice (Virtual)',
     kind: 'audiooutput',
     isVirtual: true,
     isRecommendedVirtual: true,
+    isLoomVoiceVirtual: true,
   };
-  const bh2In: AudioDeviceInfo = {
-    deviceId: 'bh2-in',
-    label: 'BlackHole 2ch',
+  const lvIn: AudioDeviceInfo = {
+    deviceId: 'lv-in',
+    label: 'LoomVoice',
     kind: 'audioinput',
     isVirtual: true,
     isRecommendedVirtual: true,
+    isLoomVoiceVirtual: true,
   };
-  const bh16In: AudioDeviceInfo = {
-    deviceId: 'bh16-in',
-    label: 'BlackHole 16ch',
+  const loopbackIn: AudioDeviceInfo = {
+    deviceId: 'lb-in',
+    label: 'Loopback Audio',
     kind: 'audioinput',
     isVirtual: true,
-    isRecommendedVirtual: true,
+    isRecommendedVirtual: false,
   };
   const micIn: AudioDeviceInfo = {
     deviceId: 'mic-in',
@@ -72,15 +85,15 @@ describe('incoming virtual audio bus safety', () => {
   };
 
   it('detects when outbound output and incoming input share the same virtual bus', () => {
-    expect(isSameVirtualAudioBus(bh2In, bh2Out)).toBe(true);
-    expect(isSameVirtualAudioBus(bh16In, bh2Out)).toBe(false);
-    expect(isSameVirtualAudioBus(micIn, bh2Out)).toBe(false);
+    expect(isSameVirtualAudioBus(lvIn, lvOut)).toBe(true);
+    expect(isSameVirtualAudioBus(loopbackIn, lvOut)).toBe(false);
+    expect(isSameVirtualAudioBus(micIn, lvOut)).toBe(false);
   });
 
   it('recommends a distinct secondary virtual input for incoming call capture', () => {
-    expect(findRecommendedIncomingInput([micIn, bh2In, bh16In], bh2Out)?.deviceId).toBe(
-      'bh16-in'
+    expect(findRecommendedIncomingInput([micIn, lvIn, loopbackIn], lvOut)?.deviceId).toBe(
+      'lb-in'
     );
-    expect(findRecommendedIncomingInput([micIn, bh2In], bh2Out)).toBeNull();
+    expect(findRecommendedIncomingInput([micIn, lvIn], lvOut)).toBeNull();
   });
 });

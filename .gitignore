@@ -2,6 +2,7 @@ node_modules
 out
 dist
 resources/bin
+resources/driver
 .yarn/*
 !.yarn/patches
 !.yarn/plugins
@@ -13,6 +14,7 @@ resources/bin
 .env
 .env.local
 .env.*
+!.env.example
 *.pem
 *.p12
 *.key

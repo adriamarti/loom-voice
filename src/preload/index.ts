@@ -4,9 +4,13 @@ import type {
   AppSettings,
   AudioMode,
   AudioOutputChunk,
+  CapturableAppInfo,
   MicPermissionStatus,
+  PdfExportResult,
   RuntimeState,
+  SavedConversation,
   TranscriptEntry,
+  VirtualDriverStatus,
 } from '@shared/types';
 
 const loomVoiceApi = {
@@ -93,16 +97,36 @@ const loomVoiceApi = {
     return () =>
       ipcRenderer.removeListener(IPC_CHANNELS.INCOMING_AUDIO_OUTPUT_CHUNK, listener);
   },
+  onIncomingOriginalAudio: (cb: (pcm16k: Uint8Array) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, payload: unknown) => {
+      if (payload instanceof Uint8Array) {
+        cb(new Uint8Array(payload.buffer, payload.byteOffset, payload.byteLength));
+      }
+    };
+    ipcRenderer.on(IPC_CHANNELS.INCOMING_TAP_ORIGINAL_CHUNK, listener);
+    return () =>
+      ipcRenderer.removeListener(IPC_CHANNELS.INCOMING_TAP_ORIGINAL_CHUNK, listener);
+  },
 
   startSystemAudioTap: (): Promise<boolean> =>
     ipcRenderer.invoke(IPC_CHANNELS.INCOMING_TAP_START),
   stopSystemAudioTap: (): Promise<boolean> =>
     ipcRenderer.invoke(IPC_CHANNELS.INCOMING_TAP_STOP),
+  listCapturableApps: (): Promise<CapturableAppInfo[]> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INCOMING_TAP_LIST_APPS),
   onSystemAudioTapLevel: (cb: (rms: number) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, rms: number) => cb(rms);
     ipcRenderer.on(IPC_CHANNELS.INCOMING_TAP_LEVEL, listener);
     return () => ipcRenderer.removeListener(IPC_CHANNELS.INCOMING_TAP_LEVEL, listener);
   },
+
+  // LoomVoice Virtual Microphone Driver (CoreAudio HAL)
+  getDriverStatus: (): Promise<VirtualDriverStatus> =>
+    ipcRenderer.invoke(IPC_CHANNELS.DRIVER_STATUS_GET),
+  installVirtualDriver: (): Promise<VirtualDriverStatus> =>
+    ipcRenderer.invoke(IPC_CHANNELS.DRIVER_INSTALL),
+  uninstallVirtualDriver: (): Promise<VirtualDriverStatus> =>
+    ipcRenderer.invoke(IPC_CHANNELS.DRIVER_UNINSTALL),
 
   // Runtime State & Transcripts
   getState: (): Promise<RuntimeState> =>
@@ -123,6 +147,29 @@ const loomVoiceApi = {
     return () => ipcRenderer.removeListener(IPC_CHANNELS.TRANSCRIPT_EVENT, listener);
   },
 
+  // Saved Conversation History (last 10) & PDF Export
+  listConversations: (): Promise<SavedConversation[]> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CONVERSATIONS_LIST),
+  deleteConversation: (id: string): Promise<SavedConversation[]> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CONVERSATIONS_DELETE, id),
+  clearConversations: (): Promise<SavedConversation[]> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CONVERSATIONS_CLEAR),
+  onConversationsChanged: (
+    cb: (conversations: SavedConversation[]) => void
+  ): (() => void) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      conversations: SavedConversation[]
+    ) => cb(conversations);
+    ipcRenderer.on(IPC_CHANNELS.CONVERSATIONS_CHANGED, listener);
+    return () =>
+      ipcRenderer.removeListener(IPC_CHANNELS.CONVERSATIONS_CHANGED, listener);
+  },
+  exportConversationPdf: (id: string): Promise<PdfExportResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CONVERSATIONS_EXPORT_PDF, id),
+  exportCurrentConversationPdf: (): Promise<PdfExportResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CONVERSATIONS_EXPORT_CURRENT_PDF),
+
   // Floating Overlay
   toggleOverlay: (): Promise<boolean> =>
     ipcRenderer.invoke(IPC_CHANNELS.OVERLAY_TOGGLE),
@@ -134,6 +181,8 @@ const loomVoiceApi = {
     ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_OPEN_EXTERNAL, url),
   openAudioCaptureSettings: (): Promise<void> =>
     ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_OPEN_AUDIO_CAPTURE_SETTINGS),
+  openPath: (filePath: string): Promise<void> =>
+    ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_OPEN_PATH, filePath),
 };
 
 export type LoomVoiceApi = typeof loomVoiceApi;

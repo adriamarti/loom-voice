@@ -1,10 +1,13 @@
 import { create } from 'zustand';
 import {
   DEFAULT_APP_SETTINGS,
+  DEFAULT_VIRTUAL_DRIVER_STATUS,
   type AppSettings,
   type AudioDeviceInfo,
   type AudioLevels,
+  type CapturableAppInfo,
   type RuntimeState,
+  type SavedConversation,
   type TranscriptEntry,
 } from '@shared/types';
 
@@ -12,8 +15,10 @@ interface AppStoreState {
   settings: AppSettings;
   runtime: RuntimeState;
   transcripts: TranscriptEntry[];
+  conversations: SavedConversation[];
   inputDevices: AudioDeviceInfo[];
   outputDevices: AudioDeviceInfo[];
+  capturableApps: CapturableAppInfo[];
   hasVirtualOutput: boolean;
   audioEngineRunning: boolean;
   audioError: string | null;
@@ -24,11 +29,13 @@ interface AppStoreState {
   setTranscripts: (transcripts: TranscriptEntry[]) => void;
   upsertTranscript: (entry: TranscriptEntry) => void;
   clearTranscripts: () => void;
+  setConversations: (conversations: SavedConversation[]) => void;
   setDevices: (
     inputs: AudioDeviceInfo[],
     outputs: AudioDeviceInfo[],
     hasVirtualOutput: boolean
   ) => void;
+  setCapturableApps: (apps: CapturableAppInfo[]) => void;
   setAudioEngineRunning: (running: boolean) => void;
   setAudioError: (error: string | null) => void;
   setLevels: (levels: Partial<AudioLevels>) => void;
@@ -45,6 +52,7 @@ export const useAppStore = create<AppStoreState>((set) => ({
     micPermission: 'unknown',
     systemAudioTapSupported: false,
     systemAudioTapActive: false,
+    virtualDriver: { ...DEFAULT_VIRTUAL_DRIVER_STATUS },
     overlayVisible: false,
     metrics: {
       startedAt: null,
@@ -56,8 +64,10 @@ export const useAppStore = create<AppStoreState>((set) => ({
     },
   },
   transcripts: [],
+  conversations: [],
   inputDevices: [],
   outputDevices: [],
+  capturableApps: [],
   hasVirtualOutput: false,
   audioEngineRunning: false,
   audioError: null,
@@ -81,8 +91,10 @@ export const useAppStore = create<AppStoreState>((set) => ({
       return { transcripts: next };
     }),
   clearTranscripts: () => set({ transcripts: [] }),
+  setConversations: (conversations) => set({ conversations }),
   setDevices: (inputDevices, outputDevices, hasVirtualOutput) =>
     set({ inputDevices, outputDevices, hasVirtualOutput }),
+  setCapturableApps: (capturableApps) => set({ capturableApps }),
   setAudioEngineRunning: (audioEngineRunning) => set({ audioEngineRunning }),
   setAudioError: (audioError) => set({ audioError }),
   setLevels: (patch) =>

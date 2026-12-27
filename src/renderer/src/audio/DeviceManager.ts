@@ -1,14 +1,16 @@
 import type { AudioDeviceInfo } from '@shared/types';
 
 /**
- * Prioritized virtual audio driver matchers for macOS (and future drivers).
- * Designed so transitioning from BlackHole (MVP) to LoomVoice AudioDriverKit (.dext)
- * requires zero changes in AudioEngine or UI.
+ * Prioritized virtual audio driver matchers for macOS.
+ * LoomVoice's native CoreAudio HAL driver ("LoomVoice") always takes top priority
+ * ahead of other virtual audio drivers.
  */
+const LOOMVOICE_VIRTUAL_PATTERNS = [
+  /^loom[-\s]?voice(\s*\(virtual\)|\s+virtual.*)?$/i,
+];
+
 const RECOMMENDED_VIRTUAL_PATTERNS = [
-  /loom[-\s]?voice\s*virtual/i,
-  /blackhole\s*2ch/i,
-  /blackhole/i,
+  ...LOOMVOICE_VIRTUAL_PATTERNS,
 ];
 
 const OTHER_VIRTUAL_PATTERNS = [
@@ -22,14 +24,19 @@ const OTHER_VIRTUAL_PATTERNS = [
 export function classifyVirtualDevice(label: string): {
   isVirtual: boolean;
   isRecommendedVirtual: boolean;
+  isLoomVoiceVirtual: boolean;
 } {
-  if (RECOMMENDED_VIRTUAL_PATTERNS.some((re) => re.test(label))) {
-    return { isVirtual: true, isRecommendedVirtual: true };
+  const trimmed = label.trim();
+  if (LOOMVOICE_VIRTUAL_PATTERNS.some((re) => re.test(trimmed))) {
+    return { isVirtual: true, isRecommendedVirtual: true, isLoomVoiceVirtual: true };
   }
-  if (OTHER_VIRTUAL_PATTERNS.some((re) => re.test(label))) {
-    return { isVirtual: true, isRecommendedVirtual: false };
+  if (RECOMMENDED_VIRTUAL_PATTERNS.some((re) => re.test(trimmed))) {
+    return { isVirtual: true, isRecommendedVirtual: true, isLoomVoiceVirtual: false };
   }
-  return { isVirtual: false, isRecommendedVirtual: false };
+  if (OTHER_VIRTUAL_PATTERNS.some((re) => re.test(trimmed))) {
+    return { isVirtual: true, isRecommendedVirtual: false, isLoomVoiceVirtual: false };
+  }
+  return { isVirtual: false, isRecommendedVirtual: false, isLoomVoiceVirtual: false };
 }
 
 export function isSameVirtualAudioBus(
@@ -88,7 +95,7 @@ export async function enumerateAudioDevices(
 
   let rawDevices = await navigator.mediaDevices.enumerateDevices();
 
-  // Chromium hides real device labels (including "BlackHole 2ch") until
+  // Chromium hides real device labels (including "LoomVoice") until
   // getUserMedia({ audio: true }) has been granted at least once in this session.
   const hasEmptyLabels = rawDevices.some(
     (d) => (d.kind === 'audioinput' || d.kind === 'audiooutput') && !d.label
@@ -122,13 +129,15 @@ export async function enumerateAudioDevices(
         ? `Micrófono (${d.deviceId.slice(0, 6)})`
         : `Salida (${d.deviceId.slice(0, 6)})`);
 
-    const { isVirtual, isRecommendedVirtual } = classifyVirtualDevice(label);
+    const { isVirtual, isRecommendedVirtual, isLoomVoiceVirtual } =
+      classifyVirtualDevice(label);
     const info: AudioDeviceInfo = {
       deviceId: d.deviceId,
       label,
       kind: d.kind,
       isVirtual,
       isRecommendedVirtual,
+      isLoomVoiceVirtual,
     };
 
     if (d.kind === 'audioinput') {
@@ -139,6 +148,7 @@ export async function enumerateAudioDevices(
   }
 
   const recommendedVirtualOutput =
+    outputs.find((d) => d.isLoomVoiceVirtual) ??
     outputs.find((d) => d.isRecommendedVirtual) ??
     outputs.find((d) => d.isVirtual) ??
     null;

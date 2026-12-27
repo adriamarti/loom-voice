@@ -1,9 +1,10 @@
+import AppKit
 import AudioToolbox
 import CoreAudio
 import Darwin
 import Foundation
 
-// MARK: - Structured JSON logging on stderr (stdout is reserved for raw 16kHz PCM16 LE)
+// MARK: - Structured JSON logging on stderr (stdout is reserved for raw 16kHz PCM16 LE, except --list-apps)
 
 private let stderrLock = NSLock()
 
@@ -47,7 +48,6 @@ func checkAndRequestAudioCaptureTcc() -> AudioCaptureTccStatus {
     if code == 1 {
       return .denied
     }
-    // code == 2 (unknown / not yet determined): trigger native macOS permission dialog
     if let requestSym = dlsym(handle, "TCCAccessRequest") {
       let request = unsafeBitCast(requestSym, to: TCCRequestFn.self)
       let sem = DispatchSemaphore(value: 0)
@@ -65,19 +65,19 @@ func checkAndRequestAudioCaptureTcc() -> AudioCaptureTccStatus {
   return .unavailable
 }
 
-// MARK: - Process tree discovery (excludes Electron main + all renderer/audio helpers)
+// MARK: - Process tree helpers
 
-func collectDescendantPids(rootPid: pid_t) -> Set<pid_t> {
-  var result: Set<pid_t> = [rootPid, getpid()]
+func buildProcessParentMap() -> [pid_t: pid_t] {
   let estimatedCount = proc_listallpids(nil, 0)
-  guard estimatedCount > 0 else { return result }
+  guard estimatedCount > 0 else { return [:] }
 
   var pids = [pid_t](repeating: 0, count: Int(estimatedCount) * 2)
   let bytes = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.stride))
-  guard bytes > 0 else { return result }
+  guard bytes > 0 else { return [:] }
 
   let count = Int(bytes) / MemoryLayout<pid_t>.stride
-  var childrenByParent: [pid_t: [pid_t]] = [:]
+  var parentOf: [pid_t: pid_t] = [:]
+  parentOf.reserveCapacity(count)
 
   for i in 0..<count {
     let pid = pids[i]
@@ -86,12 +86,21 @@ func collectDescendantPids(rootPid: pid_t) -> Set<pid_t> {
     let infoSize = Int32(MemoryLayout<proc_bsdinfo>.stride)
     let ret = proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &bsdInfo, infoSize)
     if ret == infoSize {
-      let ppid = pid_t(bsdInfo.pbi_ppid)
-      childrenByParent[ppid, default: []].append(pid)
+      parentOf[pid] = pid_t(bsdInfo.pbi_ppid)
     }
   }
+  return parentOf
+}
 
-  var queue: [pid_t] = [rootPid]
+func collectDescendantPids(rootPids: Set<pid_t>, parentOf: [pid_t: pid_t]? = nil) -> Set<pid_t> {
+  let map = parentOf ?? buildProcessParentMap()
+  var childrenByParent: [pid_t: [pid_t]] = [:]
+  for (pid, ppid) in map {
+    childrenByParent[ppid, default: []].append(pid)
+  }
+
+  var result = rootPids
+  var queue = Array(rootPids)
   while !queue.isEmpty {
     let current = queue.removeFirst()
     for child in childrenByParent[current] ?? [] {
@@ -100,8 +109,13 @@ func collectDescendantPids(rootPid: pid_t) -> Set<pid_t> {
       }
     }
   }
-
   return result
+}
+
+func collectDescendantPids(rootPid: pid_t) -> Set<pid_t> {
+  var res = collectDescendantPids(rootPids: [rootPid])
+  res.insert(getpid())
+  return res
 }
 
 // MARK: - Core Audio helpers
@@ -190,6 +204,16 @@ func getAllAudioProcessObjects() -> [AudioObjectID] {
   return objs.filter { $0 != kAudioObjectUnknown }
 }
 
+func matchesBundleId(_ candidate: String, targetBundleId: String) -> Bool {
+  if candidate == targetBundleId { return true }
+  if candidate.hasPrefix(targetBundleId + ".") { return true }
+  // Safari routes web audio through WebKit helper processes
+  if targetBundleId == "com.apple.Safari" && candidate.hasPrefix("com.apple.WebKit.") {
+    return true
+  }
+  return false
+}
+
 func findExcludedAudioProcessObjects(excludedPids: Set<pid_t>) -> [AudioObjectID] {
   var excludedObjects = Set<AudioObjectID>()
 
@@ -229,9 +253,59 @@ func findExcludedAudioProcessObjects(excludedPids: Set<pid_t>) -> [AudioObjectID
   return Array(excludedObjects)
 }
 
-func hasOtherRunningAudioOutputProcess(excluding excludedObjects: Set<AudioObjectID>) -> Bool {
+func findIncludedAudioProcessObjects(
+  targetBundleId: String,
+  excludedPids: Set<pid_t>
+) -> [AudioObjectID] {
+  let parentOf = buildProcessParentMap()
+  var rootPids = Set<pid_t>()
+
+  for app in NSWorkspace.shared.runningApplications {
+    guard let bid = app.bundleIdentifier, !bid.isEmpty else { continue }
+    if matchesBundleId(bid, targetBundleId: targetBundleId) &&
+       !excludedPids.contains(app.processIdentifier) {
+      rootPids.insert(app.processIdentifier)
+    }
+  }
+
+  let targetPids = collectDescendantPids(rootPids: rootPids, parentOf: parentOf)
+    .subtracting(excludedPids)
+
+  var includedObjects = Set<AudioObjectID>()
   for obj in getAllAudioProcessObjects() {
-    if excludedObjects.contains(obj) { continue }
+    let (pidStatus, pid) = getAudioPropertyData(
+      objectID: obj,
+      selector: kAudioProcessPropertyPID,
+      defaultValue: pid_t(0)
+    )
+    if pidStatus == noErr && excludedPids.contains(pid) {
+      continue
+    }
+    if pidStatus == noErr && targetPids.contains(pid) {
+      includedObjects.insert(obj)
+      continue
+    }
+    if let procBid = getAudioStringProperty(objectID: obj, selector: kAudioProcessPropertyBundleID),
+       matchesBundleId(procBid, targetBundleId: targetBundleId) {
+      includedObjects.insert(obj)
+    }
+  }
+
+  return Array(includedObjects)
+}
+
+func hasRunningAudioOutputProcess(
+  includedObjects: Set<AudioObjectID>?,
+  excludedObjects: Set<AudioObjectID>
+) -> Bool {
+  let candidates: [AudioObjectID]
+  if let included = includedObjects {
+    candidates = Array(included)
+  } else {
+    candidates = getAllAudioProcessObjects().filter { !excludedObjects.contains($0) }
+  }
+
+  for obj in candidates {
     let (st, isRunning) = getAudioPropertyData(
       objectID: obj,
       selector: kAudioProcessPropertyIsRunningOutput,
@@ -242,6 +316,139 @@ func hasOtherRunningAudioOutputProcess(excluding excludedObjects: Set<AudioObjec
     }
   }
   return false
+}
+
+// MARK: - App discovery (--list-apps)
+
+private let knownMeetingBundleIds: Set<String> = [
+  "com.google.Chrome",
+  "com.google.Chrome.canary",
+  "com.apple.Safari",
+  "company.thebrowser.Browser", // Arc
+  "com.brave.Browser",
+  "com.microsoft.edgemac",
+  "org.mozilla.firefox",
+  "com.microsoft.teams",
+  "com.microsoft.teams2",
+  "us.zoom.xos",
+  "com.tinyspeck.slackmacgap",
+  "com.hnc.Discord",
+  "com.apple.FaceTime",
+  "net.whatsapp.WhatsApp",
+  "com.cisco.webexmeetingsapp",
+  "Cisco-Systems.Spark",
+  "com.webex.meetingmanager",
+  "com.operasoftware.Opera",
+  "com.vivaldi.Vivaldi",
+]
+
+private let ignoredSelfBundleIds: Set<String> = [
+  "com.loomvoice.app",
+  "com.github.Electron",
+  "com.apple.finder",
+]
+
+func listCapturableApps(rootPid: pid_t?, extraExcludedPids: Set<pid_t>) -> [[String: Any]] {
+  let parentOf = buildProcessParentMap()
+  var excludedPids = extraExcludedPids
+  excludedPids.insert(getpid())
+  if let root = rootPid, root > 0 {
+    excludedPids.formUnion(collectDescendantPids(rootPids: [root], parentOf: parentOf))
+  }
+
+  // Collect regular user-facing apps keyed by bundleId
+  var appsByBundle: [String: (name: String, pids: Set<pid_t>, isMeetingApp: Bool)] = [:]
+  var pidToBundle: [pid_t: String] = [:]
+
+  for app in NSWorkspace.shared.runningApplications {
+    guard app.activationPolicy == .regular,
+          let bid = app.bundleIdentifier, !bid.isEmpty,
+          !ignoredSelfBundleIds.contains(bid),
+          !excludedPids.contains(app.processIdentifier) else {
+      continue
+    }
+    let rawName = app.localizedName?
+      .replacingOccurrences(of: "\u{200E}", with: "")
+      .replacingOccurrences(of: "\u{200F}", with: "")
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+    let displayName = (rawName?.isEmpty == false) ? rawName! : bid
+    var entry = appsByBundle[bid] ?? (name: displayName, pids: [], isMeetingApp: knownMeetingBundleIds.contains(bid))
+    entry.pids.insert(app.processIdentifier)
+    appsByBundle[bid] = entry
+    pidToBundle[app.processIdentifier] = bid
+  }
+
+  // Determine which apps currently have active Core Audio output
+  var playingBundles = Set<String>()
+  for obj in getAllAudioProcessObjects() {
+    let (runSt, isRunning) = getAudioPropertyData(
+      objectID: obj,
+      selector: kAudioProcessPropertyIsRunningOutput,
+      defaultValue: UInt32(0)
+    )
+    guard runSt == noErr && isRunning != 0 else { continue }
+
+    let (pidSt, pid) = getAudioPropertyData(
+      objectID: obj,
+      selector: kAudioProcessPropertyPID,
+      defaultValue: pid_t(0)
+    )
+    if pidSt == noErr && excludedPids.contains(pid) { continue }
+
+    var matchedBundle: String?
+    // 1. Walk parent PID chain to find owning regular app
+    if pidSt == noErr && pid > 0 {
+      var cur = pid
+      var hops = 0
+      while cur > 1 && hops < 10 {
+        if let ownerBid = pidToBundle[cur] {
+          matchedBundle = ownerBid
+          break
+        }
+        guard let next = parentOf[cur], next != cur else { break }
+        cur = next
+        hops += 1
+      }
+    }
+
+    // 2. Fallback: match by bundle ID prefix (e.g., com.google.Chrome.helper -> com.google.Chrome)
+    if matchedBundle == nil,
+       let procBid = getAudioStringProperty(objectID: obj, selector: kAudioProcessPropertyBundleID) {
+      for bid in appsByBundle.keys {
+        if matchesBundleId(procBid, targetBundleId: bid) {
+          matchedBundle = bid
+          break
+        }
+      }
+    }
+
+    if let bid = matchedBundle {
+      playingBundles.insert(bid)
+    }
+  }
+
+  let items: [[String: Any]] = appsByBundle.map { bid, info in
+    [
+      "bundleId": bid,
+      "name": info.name,
+      "isPlayingAudio": playingBundles.contains(bid),
+      "isMeetingApp": info.isMeetingApp,
+    ]
+  }
+
+  return items.sorted { a, b in
+    let aPlay = (a["isPlayingAudio"] as? Bool) ?? false
+    let bPlay = (b["isPlayingAudio"] as? Bool) ?? false
+    if aPlay != bPlay { return aPlay }
+
+    let aMeet = (a["isMeetingApp"] as? Bool) ?? false
+    let bMeet = (b["isMeetingApp"] as? Bool) ?? false
+    if aMeet != bMeet { return aMeet }
+
+    let aName = (a["name"] as? String) ?? ""
+    let bName = (b["name"] as? String) ?? ""
+    return aName.localizedCaseInsensitiveCompare(bName) == .orderedAscending
+  }
 }
 
 // MARK: - 16kHz PCM16 LE downsampler (40ms = 640 samples = 1280 bytes)
@@ -263,7 +470,6 @@ final class Pcm16kDownsampler {
     fractionalPos = 0
   }
 
-  /// Processes incoming Float32 audio buffers and returns peak amplitude observed.
   func process(
     audioBufferList: UnsafePointer<AudioBufferList>,
     sourceSampleRate: Double,
@@ -275,13 +481,9 @@ final class Pcm16kDownsampler {
     )
     guard !listPtr.isEmpty else { return 0 }
 
-    // If an aggregate device contains both a hardware sub-device and a tap, pick the
-    // last non-empty buffer group (tap streams are appended after sub-device streams),
-    // or all buffers when non-interleaved mono channels belong to the tap.
     let nonEmpty = listPtr.filter { $0.mData != nil && $0.mDataByteSize > 0 }
     guard !nonEmpty.isEmpty else { return 0 }
 
-    // Check if buffers are interleaved (each buffer has >= 2 channels) vs planar mono
     let tapBufs: [AudioBuffer]
     if nonEmpty.count > 1 && nonEmpty.last!.mNumberChannels >= 2 {
       tapBufs = [nonEmpty.last!]
@@ -390,8 +592,10 @@ final class Pcm16kDownsampler {
 final class SystemAudioTap {
   private let rootPid: pid_t?
   private let extraExcludedPids: Set<pid_t>
-  private let controlQueue = DispatchQueue(label: "com.floogic.loom-voice.tap.control")
-  private let writerQueue = DispatchQueue(label: "com.floogic.loom-voice.tap.writer")
+  private let targetBundleId: String?
+  private let muteSource: Bool
+  private let controlQueue = DispatchQueue(label: "com.loomvoice.app.tap.control")
+  private let writerQueue = DispatchQueue(label: "com.loomvoice.app.tap.writer")
   private let downsampler = Pcm16kDownsampler()
 
   private var tapID: AudioObjectID = kAudioObjectUnknown
@@ -400,19 +604,27 @@ final class SystemAudioTap {
   private var tapSampleRate: Double = 48000.0
   private var isStopped = false
   private var excludedAudioObjectIDs = Set<AudioObjectID>()
+  private var includedAudioObjectIDs = Set<AudioObjectID>()
   private var defaultDeviceListenerBlock: AudioObjectPropertyListenerBlock?
   private var processListListenerBlock: AudioObjectPropertyListenerBlock?
+  private var waitingRetryTimer: DispatchSourceTimer?
 
-  // Permission / silence diagnostics
   private var seenNonZeroAudio = false
   private var silentChunkCount = 0
   private var permissionWarningSent = false
   private var loggedFirstBuffer = false
   private var tccStatus: AudioCaptureTccStatus = .unknown
 
-  init(rootPid: pid_t?, extraExcludedPids: Set<pid_t>) {
+  init(
+    rootPid: pid_t?,
+    extraExcludedPids: Set<pid_t>,
+    targetBundleId: String?,
+    muteSource: Bool = false
+  ) {
     self.rootPid = rootPid
     self.extraExcludedPids = extraExcludedPids
+    self.targetBundleId = targetBundleId?.isEmpty == true ? nil : targetBundleId
+    self.muteSource = muteSource
   }
 
   func start() -> Bool {
@@ -425,34 +637,66 @@ final class SystemAudioTap {
   func stop() {
     controlQueue.sync {
       self.isStopped = true
+      self.cancelWaitingTimerLocked()
       self.removeDefaultDeviceListenerLocked()
       self.removeProcessListListenerLocked()
       self.teardownLocked()
     }
   }
 
+  private func computeExcludedPids() -> Set<pid_t> {
+    var excludedPids = extraExcludedPids
+    excludedPids.insert(getpid())
+    if let root = rootPid, root > 0 {
+      excludedPids.formUnion(collectDescendantPids(rootPid: root))
+    }
+    return excludedPids
+  }
+
   private func startLocked() -> Bool {
     teardownLocked()
+    cancelWaitingTimerLocked()
     downsampler.reset()
     seenNonZeroAudio = false
     silentChunkCount = 0
     permissionWarningSent = false
     loggedFirstBuffer = false
 
-    var excludedPids = extraExcludedPids
-    excludedPids.insert(getpid())
-    if let root = rootPid, root > 0 {
-      excludedPids.formUnion(collectDescendantPids(rootPid: root))
-    }
-
+    let excludedPids = computeExcludedPids()
     let excludedObjects = findExcludedAudioProcessObjects(excludedPids: excludedPids)
     self.excludedAudioObjectIDs = Set(excludedObjects)
 
-    let tapDescription = CATapDescription(stereoGlobalTapButExcludeProcesses: excludedObjects)
+    let tapDescription: CATapDescription
+    if let targetBid = targetBundleId {
+      let includedObjects = findIncludedAudioProcessObjects(
+        targetBundleId: targetBid,
+        excludedPids: excludedPids
+      )
+      self.includedAudioObjectIDs = Set(includedObjects)
+
+      if includedObjects.isEmpty {
+        // Target app hasn't registered an audio stream yet (e.g., user picked Chrome before
+        // joining Meet). Stay alive and attach automatically as soon as it starts emitting audio.
+        installProcessListListenerLocked()
+        scheduleWaitingRetryLocked()
+        emitEvent([
+          "type": "waiting_for_app",
+          "bundleId": targetBid,
+          "tccStatus": tccStatus.rawValue,
+        ])
+        return true
+      }
+
+      tapDescription = CATapDescription(stereoMixdownOfProcesses: includedObjects)
+    } else {
+      self.includedAudioObjectIDs = []
+      tapDescription = CATapDescription(stereoGlobalTapButExcludeProcesses: excludedObjects)
+    }
+
     tapDescription.name = "LoomVoice System Audio Tap"
     tapDescription.uuid = UUID()
     tapDescription.isPrivate = true
-    tapDescription.muteBehavior = .unmuted
+    tapDescription.muteBehavior = muteSource ? .muted : .unmuted
 
     var newTapID: AudioObjectID = kAudioObjectUnknown
     let tapStatus = AudioHardwareCreateProcessTap(tapDescription, &newTapID)
@@ -482,13 +726,12 @@ final class SystemAudioTap {
       self.tapSampleRate = 48000.0
     }
 
-    // Anchor the private aggregate device to the default output device clock (Apple AudioCap pattern)
     let outputDeviceID = getDefaultOutputDeviceID()
     let outputUID = outputDeviceID != kAudioObjectUnknown
       ? getAudioStringProperty(objectID: outputDeviceID, selector: kAudioDevicePropertyDeviceUID)
       : nil
 
-    let aggregateUID = "com.floogic.loom-voice.tap.\(UUID().uuidString)"
+    let aggregateUID = "com.loomvoice.app.tap.\(UUID().uuidString)"
     var aggDescription: [String: Any] = [
       kAudioAggregateDeviceNameKey: "LoomVoice System Audio Tap",
       kAudioAggregateDeviceUIDKey: aggregateUID,
@@ -536,6 +779,7 @@ final class SystemAudioTap {
 
     let capturedSampleRate = self.tapSampleRate
     let capturedExcluded = self.excludedAudioObjectIDs
+    let capturedIncluded: Set<AudioObjectID>? = targetBundleId != nil ? self.includedAudioObjectIDs : nil
     let currentTccStatus = self.tccStatus
     var newIOProcID: AudioDeviceIOProcID?
     let ioStatus = AudioDeviceCreateIOProcIDWithBlock(&newIOProcID, newAggID, nil) {
@@ -573,7 +817,10 @@ final class SystemAudioTap {
           } else if !self.seenNonZeroAudio {
             self.silentChunkCount += 1
             if self.silentChunkCount == 60 && !self.permissionWarningSent {
-              if hasOtherRunningAudioOutputProcess(excluding: capturedExcluded) {
+              if hasRunningAudioOutputProcess(
+                includedObjects: capturedIncluded,
+                excludedObjects: capturedExcluded
+              ) {
                 self.permissionWarningSent = true
                 emitEvent([
                   "type": "permission_denied",
@@ -633,6 +880,8 @@ final class SystemAudioTap {
       "type": "ready",
       "tapUID": tapUID,
       "tccStatus": tccStatus.rawValue,
+      "targetBundleId": targetBundleId ?? "all",
+      "includedProcessCount": includedAudioObjectIDs.count,
       "sampleRate": Int(capturedSampleRate),
       "outputSampleRate": 16000,
       "channels": Int(aggAsbd.mChannelsPerFrame > 0 ? aggAsbd.mChannelsPerFrame : tapAsbd.mChannelsPerFrame),
@@ -661,6 +910,31 @@ final class SystemAudioTap {
     }
   }
 
+  private func scheduleWaitingRetryLocked() {
+    cancelWaitingTimerLocked()
+    let timer = DispatchSource.makeTimerSource(queue: controlQueue)
+    timer.schedule(deadline: .now() + 1.5, repeating: 1.5)
+    timer.setEventHandler { [weak self] in
+      guard let self = self, !self.isStopped, let targetBid = self.targetBundleId else { return }
+      let excludedPids = self.computeExcludedPids()
+      let found = findIncludedAudioProcessObjects(
+        targetBundleId: targetBid,
+        excludedPids: excludedPids
+      )
+      if !found.isEmpty {
+        emitEvent(["type": "reconfiguring", "reason": "target_app_audio_appeared"])
+        _ = self.startLocked()
+      }
+    }
+    timer.resume()
+    waitingRetryTimer = timer
+  }
+
+  private func cancelWaitingTimerLocked() {
+    waitingRetryTimer?.cancel()
+    waitingRetryTimer = nil
+  }
+
   private func installDefaultDeviceListenerLocked() {
     guard defaultDeviceListenerBlock == nil else { return }
     var addr = AudioObjectPropertyAddress(
@@ -672,8 +946,10 @@ final class SystemAudioTap {
       guard let self = self else { return }
       self.controlQueue.asyncAfter(deadline: .now() + 0.25) {
         guard !self.isStopped else { return }
-        emitEvent(["type": "reconfiguring", "reason": "default_output_changed"])
-        _ = self.startLocked()
+        if self.tapID != kAudioObjectUnknown {
+          emitEvent(["type": "reconfiguring", "reason": "default_output_changed"])
+          _ = self.startLocked()
+        }
       }
     }
     defaultDeviceListenerBlock = block
@@ -710,15 +986,25 @@ final class SystemAudioTap {
     )
     let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
       guard let self = self, !self.isStopped else { return }
-      var excludedPids = self.extraExcludedPids
-      excludedPids.insert(getpid())
-      if let root = self.rootPid, root > 0 {
-        excludedPids.formUnion(collectDescendantPids(rootPid: root))
-      }
-      let currentExcluded = Set(findExcludedAudioProcessObjects(excludedPids: excludedPids))
-      if !currentExcluded.isSubset(of: self.excludedAudioObjectIDs) {
-        emitEvent(["type": "reconfiguring", "reason": "app_audio_process_spawned"])
-        _ = self.startLocked()
+      let excludedPids = self.computeExcludedPids()
+
+      if let targetBid = self.targetBundleId {
+        let currentIncluded = Set(
+          findIncludedAudioProcessObjects(
+            targetBundleId: targetBid,
+            excludedPids: excludedPids
+          )
+        )
+        if currentIncluded != self.includedAudioObjectIDs {
+          emitEvent(["type": "reconfiguring", "reason": "target_app_processes_changed"])
+          _ = self.startLocked()
+        }
+      } else {
+        let currentExcluded = Set(findExcludedAudioProcessObjects(excludedPids: excludedPids))
+        if !currentExcluded.isSubset(of: self.excludedAudioObjectIDs) {
+          emitEvent(["type": "reconfiguring", "reason": "app_audio_process_spawned"])
+          _ = self.startLocked()
+        }
       }
     }
     processListListenerBlock = block
@@ -752,7 +1038,10 @@ final class SystemAudioTap {
 func main() {
   var rootPid: pid_t?
   var extraExcluded = Set<pid_t>()
+  var targetBundleId: String?
+  var muteSource = false
   var probeOnly = false
+  var listAppsOnly = false
 
   var idx = 1
   let args = CommandLine.arguments
@@ -760,6 +1049,8 @@ func main() {
     switch args[idx] {
     case "--probe":
       probeOnly = true
+    case "--list-apps":
+      listAppsOnly = true
     case "--root-pid":
       if idx + 1 < args.count, let v = Int32(args[idx + 1]) {
         rootPid = pid_t(v)
@@ -774,6 +1065,13 @@ func main() {
         }
         idx += 1
       }
+    case "--include-bundle-id":
+      if idx + 1 < args.count {
+        targetBundleId = args[idx + 1].trimmingCharacters(in: .whitespacesAndNewlines)
+        idx += 1
+      }
+    case "--mute-source":
+      muteSource = true
     default:
       break
     }
@@ -802,9 +1100,26 @@ func main() {
     exit(0)
   }
 
+  if listAppsOnly {
+    let apps = listCapturableApps(rootPid: rootPid, extraExcludedPids: extraExcluded)
+    let payload: [String: Any] = ["type": "apps", "apps": apps]
+    if let data = try? JSONSerialization.data(withJSONObject: payload),
+       let json = String(data: data, encoding: .utf8) {
+      print(json)
+    } else {
+      print("{\"type\":\"apps\",\"apps\":[]}")
+    }
+    exit(0)
+  }
+
   signal(SIGPIPE, SIG_IGN)
 
-  let tap = SystemAudioTap(rootPid: rootPid, extraExcludedPids: extraExcluded)
+  let tap = SystemAudioTap(
+    rootPid: rootPid,
+    extraExcludedPids: extraExcluded,
+    targetBundleId: targetBundleId,
+    muteSource: muteSource
+  )
 
   let shutdown: () -> Void = {
     tap.stop()

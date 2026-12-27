@@ -30,7 +30,7 @@ const CROSSFADE_SECONDS = 0.015;
 /**
  * Low-latency, clock-accurate dual-channel audio engine using native AudioContext.setSinkId().
  *
- * Outbound Virtual Graph (virtualCtx -> BlackHole / virtual mic):
+ * Outbound Virtual Graph (virtualCtx -> LoomVoice / virtual mic):
  *   micStream -> micSource -> captureWorklet (16kHz PCM16 -> Gemini outbound)
  *                         \-> bypassGain     -> virtualCtx.destination
  *   Gemini outbound PCM -> virtualPlaybackWorklet -> translatedGain -> virtualCtx.destination
@@ -58,6 +58,8 @@ export class AudioEngine {
   private incomingPlaybackNode: AudioWorkletNode | null = null;
   private incomingPassthroughGain: GainNode | null = null;
   private incomingTranslatedGain: GainNode | null = null;
+  private incomingOriginalPlaybackNode: AudioWorkletNode | null = null;
+  private incomingOriginalGain: GainNode | null = null;
 
   private virtualPlaybackNode: AudioWorkletNode | null = null;
   private monitorPlaybackNode: AudioWorkletNode | null = null;
@@ -83,6 +85,8 @@ export class AudioEngine {
   private incomingCaptureSource: IncomingCaptureSource = 'system_audio';
   private incomingOutputMode: IncomingOutputMode = 'audio';
   private incomingVolume = 0.85;
+  private incomingDuckingEnabled = true;
+  private incomingOriginalVolume = 0.2;
   private incomingPassthroughEnabled = false;
   private incomingPassthroughVolume = 0.35;
   private activeIncomingCaptureSource: IncomingCaptureSource | '' = '';
@@ -110,6 +114,8 @@ export class AudioEngine {
     this.incomingCaptureSource = settings.incomingCaptureSource;
     this.incomingOutputMode = settings.incomingOutputMode;
     this.incomingVolume = settings.incomingVolume;
+    this.incomingDuckingEnabled = settings.incomingDuckingEnabled;
+    this.incomingOriginalVolume = settings.incomingOriginalVolume;
     this.incomingPassthroughEnabled = settings.incomingPassthroughEnabled;
     this.incomingPassthroughVolume = settings.incomingPassthroughVolume;
 
@@ -134,7 +140,7 @@ export class AudioEngine {
         new Blob([PLAYBACK_WORKLET_CODE], { type: 'application/javascript' })
       );
 
-      // 1. Primary AudioContext locked directly to the virtual output device (BlackHole)
+      // 1. Primary AudioContext locked directly to the virtual output device (LoomVoice)
       this.virtualCtx = new AudioContext({
         latencyHint: 'interactive',
       }) as SinkCapableAudioContext;
@@ -328,6 +334,32 @@ export class AudioEngine {
     );
   }
 
+  enqueueIncomingOriginalPcm(pcmBytes: Uint8Array, sourceSampleRate = 16000): void {
+    if (
+      !this.running ||
+      !this.incomingEnabled ||
+      this.incomingCaptureSource !== 'system_audio' ||
+      this.incomingOutputMode !== 'audio' ||
+      !this.incomingDuckingEnabled ||
+      this.incomingOriginalVolume <= 0 ||
+      !this.incomingCtx ||
+      !this.incomingOriginalPlaybackNode
+    ) {
+      return;
+    }
+
+    const floatSrc = pcm16BytesToFloat32(pcmBytes);
+    const resampled = resampleFloat32Linear(
+      floatSrc,
+      sourceSampleRate,
+      this.incomingCtx.sampleRate
+    );
+    this.incomingOriginalPlaybackNode.port.postMessage(
+      { type: 'samples', samples: resampled },
+      [resampled.buffer]
+    );
+  }
+
   clearPlaybackBuffer(): void {
     this.virtualPlaybackNode?.port.postMessage({ type: 'clear' });
     this.monitorPlaybackNode?.port.postMessage({ type: 'clear' });
@@ -335,6 +367,7 @@ export class AudioEngine {
 
   clearIncomingPlaybackBuffer(): void {
     this.incomingPlaybackNode?.port.postMessage({ type: 'clear' });
+    this.incomingOriginalPlaybackNode?.port.postMessage({ type: 'clear' });
   }
 
   setMode(mode: AudioMode, monitorEnabled: boolean, monitorVolume: number): void {
@@ -395,6 +428,8 @@ export class AudioEngine {
     this.incomingCaptureSource = settings.incomingCaptureSource;
     this.incomingOutputMode = settings.incomingOutputMode;
     this.incomingVolume = settings.incomingVolume;
+    this.incomingDuckingEnabled = settings.incomingDuckingEnabled;
+    this.incomingOriginalVolume = settings.incomingOriginalVolume;
     this.incomingPassthroughEnabled = settings.incomingPassthroughEnabled;
     this.incomingPassthroughVolume = settings.incomingPassthroughVolume;
 
@@ -508,6 +543,21 @@ export class AudioEngine {
       this.incomingPlaybackNode.connect(this.incomingTranslatedGain);
       this.incomingTranslatedGain.connect(this.incomingCtx.destination);
 
+      if (settings.incomingCaptureSource === 'system_audio') {
+        this.incomingOriginalPlaybackNode = new AudioWorkletNode(
+          this.incomingCtx,
+          'loom-voice-playback-processor',
+          {
+            numberOfInputs: 0,
+            numberOfOutputs: 1,
+            outputChannelCount: [2],
+          }
+        );
+        this.incomingOriginalGain = this.incomingCtx.createGain();
+        this.incomingOriginalPlaybackNode.connect(this.incomingOriginalGain);
+        this.incomingOriginalGain.connect(this.incomingCtx.destination);
+      }
+
       this.incomingPlaybackNode.port.onmessage = (event) => {
         const msg = event.data;
         if (msg && msg.type === 'level' && typeof msg.rms === 'number') {
@@ -571,15 +621,19 @@ export class AudioEngine {
   private async teardownIncomingContext(): Promise<void> {
     this.incomingCaptureNode?.disconnect();
     this.incomingPlaybackNode?.disconnect();
+    this.incomingOriginalPlaybackNode?.disconnect();
     this.incomingSource?.disconnect();
     this.incomingPassthroughGain?.disconnect();
     this.incomingTranslatedGain?.disconnect();
+    this.incomingOriginalGain?.disconnect();
 
     this.incomingCaptureNode = null;
     this.incomingPlaybackNode = null;
+    this.incomingOriginalPlaybackNode = null;
     this.incomingSource = null;
     this.incomingPassthroughGain = null;
     this.incomingTranslatedGain = null;
+    this.incomingOriginalGain = null;
     this.activeIncomingCaptureSource = '';
     this.activeIncomingInputDeviceId = '';
     this.activeIncomingOutputDeviceId = '';
@@ -660,6 +714,25 @@ export class AudioEngine {
       );
       this.incomingTranslatedGain.gain.linearRampToValueAtTime(
         targetTranslated,
+        now + CROSSFADE_SECONDS
+      );
+    }
+
+    if (this.incomingOriginalGain) {
+      const targetOriginal =
+        this.incomingEnabled &&
+        this.incomingCaptureSource === 'system_audio' &&
+        this.incomingOutputMode === 'audio' &&
+        this.incomingDuckingEnabled
+          ? Math.max(0, Math.min(1, this.incomingOriginalVolume))
+          : 0;
+      this.incomingOriginalGain.gain.cancelScheduledValues(now);
+      this.incomingOriginalGain.gain.setValueAtTime(
+        this.incomingOriginalGain.gain.value,
+        now
+      );
+      this.incomingOriginalGain.gain.linearRampToValueAtTime(
+        targetOriginal,
         now + CROSSFADE_SECONDS
       );
     }

@@ -40,6 +40,7 @@ export interface TranslationDictionary {
   'header.hideOverlay': string;
   'header.connect': string;
   'header.disconnect': string;
+  'header.guideTooltip': string;
 
   // Alerts
   'alert.micDenied.title': string;
@@ -52,7 +53,6 @@ export interface TranslationDictionary {
   'alert.noVirtual.title': string;
   'alert.noVirtual.desc': string;
   'alert.noVirtual.rescan': string;
-  'alert.noVirtual.website': string;
 
   // Control dock & telemetry
   'mode.translate': string;
@@ -78,6 +78,7 @@ export interface TranslationDictionary {
 
   // Tabs
   'tabs.live': string;
+  'tabs.history': string;
   'tabs.audio': string;
   'tabs.translator': string;
   'tabs.glossary': string;
@@ -116,6 +117,9 @@ export interface TranslationDictionary {
   'app.uiLanguageTitle': string;
   'app.uiLanguageDesc': string;
   'app.uiLanguageLabel': string;
+  'app.guideTitle': string;
+  'app.guideDesc': string;
+  'app.guideOpenBtn': string;
   'translator.providerTitle': string;
   'translator.providerDesc': string;
   'translator.providerLabel': string;
@@ -229,6 +233,10 @@ export interface TranslationDictionary {
   'incoming.modeText': string;
   'incoming.callMeter': string;
   'incoming.setupRequired': string;
+  'incoming.targetAppLabel': string;
+  'incoming.targetAppAll': string;
+  'incoming.targetAppRefreshAria': string;
+  'incoming.targetAppHint': string;
 
   // Live transcript (bidirectional)
   'transcript.filterAll': string;
@@ -253,6 +261,10 @@ export interface TranslationDictionary {
   'audio.incomingOutputLabel': string;
   'audio.incomingOutputPlaceholder': string;
   'audio.incomingVolume': string;
+  'audio.incomingDuckingLabel': string;
+  'audio.incomingDuckingDesc': string;
+  'audio.incomingDuckingToggle': string;
+  'audio.incomingOriginalVolume': string;
   'audio.incomingPassthroughLabel': string;
   'audio.incomingPassthroughDesc': string;
   'audio.incomingPassthroughVolume': string;
@@ -263,6 +275,25 @@ export interface TranslationDictionary {
   'audio.incomingSourceDevice': string;
   'audio.incomingSystemInfo': string;
   'audio.openPrivacySettings': string;
+
+  // LoomVoice native virtual microphone driver
+  'driver.installTitle': string;
+  'driver.updateTitle': string;
+  'driver.installDesc': string;
+  'driver.installBtn': string;
+  'driver.updateBtn': string;
+  'driver.installing': string;
+  'driver.installedBadge': string;
+  'driver.uninstallBtn': string;
+
+  // Start translation preflight checks
+  'preflight.title': string;
+  'preflight.missingApiKey': string;
+  'preflight.missingDriver': string;
+  'preflight.micDenied': string;
+  'preflight.missingIncomingDevice': string;
+  'preflight.goToAudio': string;
+  'preflight.dismissAria': string;
 
   // Translator settings (incoming voice)
   'gemini.incomingVoiceLabel': string;
@@ -275,6 +306,31 @@ export interface TranslationDictionary {
   'overlay.modeAudioShort': string;
   'overlay.modeTextShort': string;
   'overlay.ariaToggleIncomingAudio': string;
+
+  // Conversation history & PDF export
+  'history.title': string;
+  'history.capacityBadge': string;
+  'history.clearAll': string;
+  'history.emptyTitle': string;
+  'history.emptyHint': string;
+  'history.exportPdf': string;
+  'history.exportingPdf': string;
+  'history.exportedNotice': string;
+  'history.openPdf': string;
+  'history.showTranscript': string;
+  'history.hideTranscript': string;
+  'history.deleteAria': string;
+  'history.turnsCount': string;
+
+  'pdf.documentTitle': string;
+  'pdf.outboundOnly': string;
+  'pdf.pageLabel': string;
+  'pdf.metaLanguages': string;
+  'pdf.metaRemoteSource': string;
+  'pdf.metaDuration': string;
+  'pdf.metaModel': string;
+  'pdf.transcriptSection': string;
+  'pdf.saveDialogTitle': string;
 }
 
 export type TranslationKey = keyof TranslationDictionary;

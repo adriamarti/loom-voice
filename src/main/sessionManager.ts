@@ -1,4 +1,5 @@
 import {
+  DEFAULT_VIRTUAL_DRIVER_STATUS,
   isDedicatedTranslateModel,
   resolveLiveModelForModality,
   type AppSettings,
@@ -7,11 +8,13 @@ import {
   type IncomingOutputMode,
   type MicPermissionStatus,
   type RuntimeState,
+  type SavedConversation,
   type SessionMetrics,
   type SessionStatus,
   type TranscriptEntry,
   type TranscriptSpeaker,
   type VadMode,
+  type VirtualDriverStatus,
 } from '@shared/types';
 import { ClauseChunker } from './audio/clauseChunker';
 import type { TranslationProvider, TranslationSessionConfig } from './providers/types';
@@ -44,11 +47,15 @@ export interface SessionManagerListeners {
   onAudioOutput: (chunk: AudioOutputChunk) => void;
   onIncomingAudioOutput?: (chunk: AudioOutputChunk) => void;
   onTranscript: (entry: TranscriptEntry) => void;
+  onConversationEnded?: (conversation: SavedConversation) => void;
+  resolveIncomingSourceLabel?: (settings: AppSettings) => string;
 }
 
 type DraftKey = `${TranscriptSpeaker}:${'input' | 'output'}`;
 
 const MAX_TRANSCRIPT_HISTORY = 160;
+const TURN_PAUSE_FINALIZE_MS = 2200;
+const CROSS_SPEAKER_GAP_MS = 1800;
 
 export class SessionManager {
   private status: SessionStatus = 'idle';
@@ -74,6 +81,7 @@ export class SessionManager {
   private systemAudioTapSupported = false;
   private systemAudioTapActive = false;
   private systemAudioTapError: string | undefined;
+  private virtualDriver: VirtualDriverStatus = { ...DEFAULT_VIRTUAL_DRIVER_STATUS };
   private overlayVisible = false;
 
   private metrics: SessionMetrics = {
@@ -92,7 +100,22 @@ export class SessionManager {
     'remote:input': null,
     'remote:output': null,
   };
+  private turnFinalizeTimers: Record<TranscriptSpeaker, NodeJS.Timeout | null> = {
+    self: null,
+    remote: null,
+  };
+  private lastSpeakerActivityAt: Record<TranscriptSpeaker, number> = {
+    self: 0,
+    remote: 0,
+  };
   private transcriptSeq = 0;
+
+  private currentConversationId: string | null = null;
+  private currentConversationStartedAt: number | null = null;
+  private currentConversationModel = 'gemini-4-live-translate';
+  private currentIncomingSourceLabel = '';
+  private currentIncomingTargetAppBundleId = '';
+  private currentConversationSaved = false;
 
   private isReconfiguringOutbound = false;
   private isReconfiguringInbound = false;
@@ -119,6 +142,7 @@ export class SessionManager {
       systemAudioTapSupported: this.systemAudioTapSupported,
       systemAudioTapActive: this.systemAudioTapActive,
       systemAudioTapError: this.systemAudioTapError,
+      virtualDriver: { ...this.virtualDriver },
       overlayVisible: this.overlayVisible,
       metrics: { ...this.metrics },
     };
@@ -129,6 +153,7 @@ export class SessionManager {
   }
 
   clearTranscriptHistory(): void {
+    this.clearTurnFinalizeTimers();
     this.transcriptHistory = [];
     this.activeDrafts = {
       'self:input': null,
@@ -136,6 +161,65 @@ export class SessionManager {
       'remote:input': null,
       'remote:output': null,
     };
+    this.lastSpeakerActivityAt = { self: 0, remote: 0 };
+    this.currentConversationId = null;
+    this.currentConversationStartedAt = null;
+    this.currentConversationSaved = false;
+  }
+
+  buildCurrentConversationSnapshot(
+    settings?: AppSettings,
+    incomingSourceLabelOverride?: string
+  ): SavedConversation | null {
+    if (this.transcriptHistory.length === 0) return null;
+
+    const startedAt =
+      this.currentConversationStartedAt ??
+      this.metrics.startedAt ??
+      this.transcriptHistory[0].timestamp;
+    const endedAt = Date.now();
+    const durationSec = Math.max(0, Math.round((endedAt - startedAt) / 1000));
+    const incomingEnabled = settings ? settings.incomingEnabled : this.incomingEnabled;
+    const incomingTargetAppBundleId = settings
+      ? settings.incomingTargetAppBundleId
+      : this.currentIncomingTargetAppBundleId;
+    const incomingSourceLabel =
+      incomingSourceLabelOverride ??
+      (settings && this.listeners.resolveIncomingSourceLabel
+        ? this.listeners.resolveIncomingSourceLabel(settings)
+        : this.currentIncomingSourceLabel);
+
+    return {
+      id:
+        this.currentConversationId ??
+        `conv-${startedAt}-${Math.random().toString(36).slice(2, 8)}`,
+      startedAt,
+      endedAt,
+      durationSec,
+      sourceLanguage: settings ? settings.sourceLanguage : this.activeSourceLanguage,
+      targetLanguage: settings ? settings.targetLanguage : this.activeTargetLanguage,
+      incomingEnabled,
+      incomingSourceLabel: incomingEnabled ? incomingSourceLabel : '',
+      incomingTargetAppBundleId: incomingTargetAppBundleId || undefined,
+      model: settings ? settings.geminiModel : this.currentConversationModel,
+      estimatedCostUsd: this.metrics.estimatedCostUsd,
+      entries: this.transcriptHistory.map((entry) => ({
+        ...entry,
+        isFinal: true,
+      })),
+    };
+  }
+
+  finalizeCurrentConversation(): SavedConversation | null {
+    if (this.currentConversationSaved || this.transcriptHistory.length === 0) {
+      return null;
+    }
+    const snapshot = this.buildCurrentConversationSnapshot();
+    if (!snapshot) return null;
+
+    this.currentConversationSaved = true;
+    this.listeners.onConversationEnded?.(snapshot);
+    return snapshot;
   }
 
   setHasApiKey(hasKey: boolean): void {
@@ -156,6 +240,11 @@ export class SessionManager {
   setSystemAudioTapState(active: boolean, error?: string): void {
     this.systemAudioTapActive = active;
     this.systemAudioTapError = error;
+    this.emitState();
+  }
+
+  setVirtualDriverStatus(status: VirtualDriverStatus): void {
+    this.virtualDriver = { ...status };
     this.emitState();
   }
 
@@ -213,13 +302,36 @@ export class SessionManager {
 
   async connect(settings: AppSettings): Promise<void> {
     this.clearReconfigureTimer();
+
+    // Start a fresh conversation transcript when starting a new call after a previous one
+    if (this.currentConversationSaved || this.transcriptHistory.length > 0) {
+      this.clearTurnFinalizeTimers();
+      this.transcriptHistory = [];
+      this.activeDrafts = {
+        'self:input': null,
+        'self:output': null,
+        'remote:input': null,
+        'remote:output': null,
+      };
+      this.lastSpeakerActivityAt = { self: 0, remote: 0 };
+    }
+
+    const now = Date.now();
+    this.currentConversationId = `conv-${now}-${Math.random().toString(36).slice(2, 8)}`;
+    this.currentConversationStartedAt = now;
+    this.currentConversationModel = settings.geminiModel;
+    this.currentIncomingTargetAppBundleId = settings.incomingTargetAppBundleId;
+    this.currentIncomingSourceLabel =
+      this.listeners.resolveIncomingSourceLabel?.(settings) ?? '';
+    this.currentConversationSaved = false;
+
     this.incomingEnabled = settings.incomingEnabled;
     this.incomingOutputMode = settings.incomingOutputMode;
     this.activeSourceLanguage = settings.sourceLanguage;
     this.activeTargetLanguage = settings.targetLanguage;
 
     this.metrics = {
-      startedAt: Date.now(),
+      startedAt: now,
       audioInputBytes: 0,
       audioOutputBytes: 0,
       textOutputChars: 0,
@@ -299,6 +411,11 @@ export class SessionManager {
     this.incomingEnabled = settings.incomingEnabled;
     this.activeSourceLanguage = settings.sourceLanguage;
     this.activeTargetLanguage = settings.targetLanguage;
+    this.currentConversationModel = settings.geminiModel;
+    this.currentIncomingTargetAppBundleId = settings.incomingTargetAppBundleId;
+    if (this.listeners.resolveIncomingSourceLabel) {
+      this.currentIncomingSourceLabel = this.listeners.resolveIncomingSourceLabel(settings);
+    }
 
     const tasks: Promise<void>[] = [];
 
@@ -317,6 +434,10 @@ export class SessionManager {
 
   async disconnect(): Promise<void> {
     this.clearReconfigureTimer();
+    this.clearTurnFinalizeTimers();
+    this.finalizeSpeakerTurn('self');
+    this.finalizeSpeakerTurn('remote');
+    this.finalizeCurrentConversation();
     this.isReconfiguringOutbound = false;
     this.isReconfiguringInbound = false;
     this.lastOutboundConfigSignature = null;
@@ -608,12 +729,16 @@ export class SessionManager {
 
   async resetContext(): Promise<void> {
     if (this.status !== 'connected' && this.status !== 'reconnecting') return;
+    this.clearTurnFinalizeTimers();
+    this.finalizeSpeakerTurn('self');
+    this.finalizeSpeakerTurn('remote');
     this.activeDrafts = {
       'self:input': null,
       'self:output': null,
       'remote:input': null,
       'remote:output': null,
     };
+    this.lastSpeakerActivityAt = { self: 0, remote: 0 };
     this.clauseChunker?.reset();
     this.incomingClauseChunker?.reset();
 
@@ -694,6 +819,45 @@ export class SessionManager {
     this.inboundProvider.sendAudioChunk(pcm16k);
   }
 
+  private finalizeDraft(draftKey: DraftKey): void {
+    const draft = this.activeDrafts[draftKey];
+    if (!draft) return;
+    draft.isFinal = true;
+    this.activeDrafts[draftKey] = null;
+    this.listeners.onTranscript({ ...draft });
+  }
+
+  private finalizeSpeakerTurn(speaker: TranscriptSpeaker): void {
+    const timer = this.turnFinalizeTimers[speaker];
+    if (timer) {
+      clearTimeout(timer);
+      this.turnFinalizeTimers[speaker] = null;
+    }
+    this.finalizeDraft(`${speaker}:input`);
+    this.finalizeDraft(`${speaker}:output`);
+  }
+
+  private clearTurnFinalizeTimers(): void {
+    for (const speaker of ['self', 'remote'] as const) {
+      const timer = this.turnFinalizeTimers[speaker];
+      if (timer) {
+        clearTimeout(timer);
+        this.turnFinalizeTimers[speaker] = null;
+      }
+    }
+  }
+
+  private scheduleSpeakerTurnFinalize(speaker: TranscriptSpeaker): void {
+    const existing = this.turnFinalizeTimers[speaker];
+    if (existing) {
+      clearTimeout(existing);
+    }
+    this.turnFinalizeTimers[speaker] = setTimeout(() => {
+      this.turnFinalizeTimers[speaker] = null;
+      this.finalizeSpeakerTurn(speaker);
+    }, TURN_PAUSE_FINALIZE_MS);
+  }
+
   private handleTranscriptChunk(
     speaker: TranscriptSpeaker,
     direction: 'input' | 'output',
@@ -714,15 +878,44 @@ export class SessionManager {
       return;
     }
 
+    const now = Date.now();
+    const otherSpeaker: TranscriptSpeaker = speaker === 'self' ? 'remote' : 'self';
+
+    // When a speaker starts/continues speaking after a pause, close stale open turns
+    // so live streaming models (like gemini-4-live-translate) split into chronological bubbles.
+    if (direction === 'input') {
+      const sameGap =
+        this.lastSpeakerActivityAt[speaker] > 0
+          ? now - this.lastSpeakerActivityAt[speaker]
+          : 0;
+      if (sameGap >= TURN_PAUSE_FINALIZE_MS) {
+        this.finalizeSpeakerTurn(speaker);
+      }
+
+      const otherGap =
+        this.lastSpeakerActivityAt[otherSpeaker] > 0
+          ? now - this.lastSpeakerActivityAt[otherSpeaker]
+          : 0;
+      if (
+        (this.activeDrafts[`${otherSpeaker}:input`] ||
+          this.activeDrafts[`${otherSpeaker}:output`]) &&
+        otherGap >= CROSS_SPEAKER_GAP_MS
+      ) {
+        this.finalizeSpeakerTurn(otherSpeaker);
+      }
+    }
+
+    this.lastSpeakerActivityAt[speaker] = now;
+
     let draft = this.activeDrafts[draftKey];
     if (!draft) {
       draft = {
-        id: `${speaker}-${direction}-${Date.now()}-${++this.transcriptSeq}`,
+        id: `${speaker}-${direction}-${now}-${++this.transcriptSeq}`,
         speaker,
         direction,
         text: clean,
         isFinal,
-        timestamp: Date.now(),
+        timestamp: now,
         language,
       };
       this.transcriptHistory.push(draft);
@@ -733,13 +926,26 @@ export class SessionManager {
     } else {
       draft.text = `${draft.text}${clean}`;
       draft.isFinal = isFinal;
-      draft.timestamp = Date.now();
+      draft.timestamp = now;
       if (isFinal) {
         this.activeDrafts[draftKey] = null;
       }
     }
 
     this.listeners.onTranscript({ ...draft });
+
+    if (
+      this.activeDrafts[`${speaker}:input`] ||
+      this.activeDrafts[`${speaker}:output`]
+    ) {
+      this.scheduleSpeakerTurnFinalize(speaker);
+    } else {
+      const timer = this.turnFinalizeTimers[speaker];
+      if (timer) {
+        clearTimeout(timer);
+        this.turnFinalizeTimers[speaker] = null;
+      }
+    }
   }
 
   private emitState(): void {

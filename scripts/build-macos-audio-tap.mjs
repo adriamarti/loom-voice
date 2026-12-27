@@ -92,6 +92,8 @@ const commonFlags = [
   '-module-cache-path',
   '/tmp/loom-voice-swift-module-cache',
   '-framework',
+  'AppKit',
+  '-framework',
   'CoreAudio',
   '-framework',
   'AudioToolbox',

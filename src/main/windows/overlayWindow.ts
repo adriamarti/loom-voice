@@ -35,7 +35,10 @@ export function createOverlayWindow(): BrowserWindow {
 
   if (process.platform === 'darwin') {
     win.setAlwaysOnTop(true, 'floating', 1);
-    win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    win.setVisibleOnAllWorkspaces(true, {
+      visibleOnFullScreen: true,
+      skipTransformProcessType: true,
+    });
   }
 
   const devUrl = process.env['ELECTRON_RENDERER_URL'];

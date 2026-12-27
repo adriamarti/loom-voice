@@ -10,21 +10,21 @@ export const ar: TranslationDictionary = {
   'header.hideOverlay': 'إخفاء النافذة العائمة',
   'header.connect': 'بدء الترجمة',
   'header.disconnect': 'قطع الاتصال',
+  'header.guideTooltip': 'دليل الاستخدام',
 
   'alert.micDenied.title': 'تم رفض إذن الميكروفون',
   'alert.micDenied.desc':
     'فعّل إذن الميكروفون لتطبيق LoomVoice في إعدادات النظام ← الخصوصية والأمان ← الميكروفون.',
   'alert.noApiKey.title': 'أضف مفتاح Gemini API لبدء الترجمة',
   'alert.noApiKey.desc':
-    'يمكنك اختبار توجيه الصوت (تجاوز إلى BlackHole) بدون مفتاح، أو إنشاء مفتاح API في Google AI Studio ولصقه أدناه.',
+    'يمكنك اختبار توجيه الصوت (تجاوز إلى الميكروفون الافتراضي) بدون مفتاح، أو إنشاء مفتاح API في Google AI Studio ولصقه أدناه.',
   'alert.noApiKey.enterBtn': 'إدخال مفتاح API',
   'alert.noApiKey.getBtn': 'الحصول على مفتاح API',
   'alert.error.title': 'تم اكتشاف مشكلة',
-  'alert.noVirtual.title': 'لم يتم العثور على جهاز صوت افتراضي (BlackHole)',
+  'alert.noVirtual.title': 'لم يتم العثور على ميكروفون LoomVoice الافتراضي',
   'alert.noVirtual.desc':
-    'لإرسال صوتك المترجم كميكروفون في Google Meet أو Teams على macOS، ثبّت BlackHole 2ch من الطرفية ثم اضغط إعادة الفحص:',
+    'لإرسال صوتك المترجم كميكروفون في Google Meet أو Teams أو Zoom، ثبّت جهاز صوت افتراضي ثم اضغط إعادة الفحص.',
   'alert.noVirtual.rescan': 'إعادة الفحص',
-  'alert.noVirtual.website': 'موقع BlackHole',
 
   'mode.translate': 'ترجمة',
   'mode.bypass': 'تجاوز (⌘⇧B)',
@@ -69,7 +69,7 @@ export const ar: TranslationDictionary = {
   'audio.inputPlaceholder': 'اختر الميكروفون...',
   'audio.inputLevel': 'مستوى الإدخال (16 KHZ PCM)',
   'audio.outputLabel': 'الإخراج الافتراضي (الميكروفون في Meet / Teams)',
-  'audio.outputPlaceholder': 'اختر BlackHole 2ch...',
+  'audio.outputPlaceholder': 'اختر LoomVoice...',
   'audio.outputLevel': 'الإخراج المترجم (24 KHZ PCM)',
   'audio.echoCancellation': 'إلغاء الصدى',
   'audio.noiseSuppression': 'تقليل الضوضاء',
@@ -87,6 +87,10 @@ export const ar: TranslationDictionary = {
   'app.uiLanguageDesc':
     'اختر لغة القوائم وعناصر التحكم والنافذة العائمة في LoomVoice (منفصلة عن لغات الترجمة).',
   'app.uiLanguageLabel': 'لغة التطبيق',
+  'app.guideTitle': 'دليل الاستخدام والمساعدة',
+  'app.guideDesc':
+    'تعليمات خطوة بخطوة لإعداد LoomVoice والميكروفون الافتراضي الأصلي ووضع الدبلجة وتصدير PDF.',
+  'app.guideOpenBtn': 'فتح الدليل',
   'translator.providerTitle': 'مزوّد الترجمة',
   'translator.providerDesc':
     'اختر محرك الذكاء الاصطناعي للترجمة الصوتية الفورية. سيتم تفعيل المزيد من المزوّدين في التحديثات القادمة.',
@@ -116,7 +120,7 @@ export const ar: TranslationDictionary = {
   'gemini.voicePlaceholder': 'اختر صوتًا',
   'gemini.voiceSamplesTitle': 'الاستماع لعينات الأصوات',
   'gemini.voiceSamplesHelp':
-    'يشغّل فورًا مقطعًا محليًا مسجّلًا مسبقًا لكل صوت عبر سماعاتك (وليس عبر BlackHole) دون استهلاك API.',
+    'يشغّل فورًا مقطعًا محليًا مسجّلًا مسبقًا لكل صوت عبر سماعاتك (وليس عبر الميكروفون الافتراضي) دون استهلاك API.',
   'gemini.voiceOwnActive': 'استنساخ صوتك الحقيقي نشط',
   'gemini.voicePlayTooltip': 'تشغيل {voice}',
   'gemini.voiceStopTooltip': 'إيقاف العينة',
@@ -207,6 +211,11 @@ export const ar: TranslationDictionary = {
   'incoming.modeText': 'نص فقط',
   'incoming.callMeter': 'المكالمة',
   'incoming.setupRequired': 'اختر المدخل',
+  'incoming.targetAppLabel': 'التطبيق المراد التقاطه',
+  'incoming.targetAppAll': 'كل صوت النظام',
+  'incoming.targetAppRefreshAria': 'تحديث التطبيقات المفتوحة',
+  'incoming.targetAppHint':
+    'اختر تطبيق الاجتماع لتجاهل إشعارات أو موسيقى التطبيقات الأخرى، أو اترك «كل صوت النظام».',
 
   'transcript.filterAll': 'الكل',
   'transcript.filterSelf': 'أنت',
@@ -220,7 +229,7 @@ export const ar: TranslationDictionary = {
   'audio.incomingTitle': 'ترجمة صوت المكالمة الواردة (الآخرون)',
   'audio.incomingEnable': 'ترجمة المكالمة',
   'audio.incomingDesc':
-    'التقط صوت المشاركين الآخرين عبر مدخل صوتي افتراضي (مثل BlackHole 16ch أو Loopback) وترجمه إلى لغتك صوتياً أو كنص فقط.',
+    'التقط صوت المشاركين الآخرين مباشرة من صوت نظام macOS (أو عبر مدخل صوتي افتراضي) وترجمه إلى لغتك صوتياً أو كنص فقط.',
   'audio.incomingInputLabel': 'مدخل صوت المكالمة (الآخرون)',
   'audio.incomingInputPlaceholder': 'اختر الكابل الافتراضي للمكالمة...',
   'audio.incomingInputLevel': 'صوت المكالمة الواردة (16 KHZ PCM)',
@@ -231,19 +240,45 @@ export const ar: TranslationDictionary = {
   'audio.incomingOutputLabel': 'سماعات الرأس / السماعات (سماع المكالمة)',
   'audio.incomingOutputPlaceholder': 'مخرج macOS الافتراضي...',
   'audio.incomingVolume': 'مستوى صوت الترجمة الواردة',
+  'audio.incomingDuckingLabel': 'وضع الدبلجة (خفض الصوت الأصلي)',
+  'audio.incomingDuckingDesc':
+    'في وضع الاستماع، يخفض صوت المكالمة الأصلي في الخلفية داخل سماعاتك لتبرز الترجمة بوضوح. اضبطه على 0% لسماع الترجمة فقط.',
+  'audio.incomingDuckingToggle': 'مفعّل',
+  'audio.incomingOriginalVolume': 'مستوى الصوت الأصلي (خلفية)',
   'audio.incomingPassthroughLabel': 'سماع الصوت الأصلي للمكالمة (Passthrough)',
   'audio.incomingPassthroughDesc':
     'يمرر أيضاً صوت المكالمة الأصلي غير المترجم إلى سماعاتك. مفيد إذا كان Meet أو Teams يخرج مباشرة إلى الكابل الافتراضي.',
   'audio.incomingPassthroughVolume': 'مستوى الصوت الأصلي',
   'audio.incomingLoopbackTitle': 'تم اكتشاف حلقة صوتية محتملة',
   'audio.incomingLoopbackDesc':
-    'اخترت نفس الجهاز الافتراضي ({device}) لمخرج صوتك ومدخل المكالمة. استخدم مسارين افتراضيين منفصلين (مثل BlackHole 2ch و BlackHole 16ch).',
+    'اخترت نفس الجهاز الافتراضي ({device}) لمخرج صوتك ومدخل المكالمة. استخدم التقاط صوت النظام الأصلي أو مسارين افتراضيين منفصلين.',
   'audio.incomingSourceLabel': 'مصدر التقاط صوت المكالمة',
   'audio.incomingSourceSystem': 'صوت النظام (macOS)',
   'audio.incomingSourceDevice': 'جهاز يدوي',
   'audio.incomingSystemInfo':
     'يلتقط صوت Meet أو Teams أو Zoom أو أي تطبيق مباشرة دون كابلات افتراضية أو تغيير السماعات، ويستثني تلقائياً صوت LoomVoice لمنع الصدى.',
   'audio.openPrivacySettings': 'فتح إعدادات الخصوصية',
+
+  'driver.installTitle': 'ثبّت ميكروفون LoomVoice الافتراضي',
+  'driver.updateTitle': 'يتوفر تحديث لبرنامج تشغيل LoomVoice',
+  'driver.installDesc':
+    'ثبّت برنامج تشغيل الصوت الأصلي لنظام macOS بنقرة واحدة لاختيار «LoomVoice» مباشرة كميكروفون في Google Meet أو Teams أو Zoom.',
+  'driver.installBtn': 'تثبيت برنامج تشغيل LoomVoice',
+  'driver.updateBtn': 'تحديث برنامج تشغيل LoomVoice',
+  'driver.installing': 'جارٍ التثبيت...',
+  'driver.installedBadge': 'برنامج تشغيل LoomVoice نشط',
+  'driver.uninstallBtn': 'إزالة برنامج التشغيل',
+
+  'preflight.title': 'لا يمكن بدء الترجمة بعد',
+  'preflight.missingApiKey': 'قم بإعداد مفتاح Gemini API في «إعدادات المترجم».',
+  'preflight.missingDriver':
+    'ثبّت ميكروفون LoomVoice الافتراضي في «الصوت» لإرسال صوتك المترجم إلى الاجتماع.',
+  'preflight.micDenied':
+    'اسمح لـ LoomVoice بالوصول إلى الميكروفون في إعدادات نظام macOS.',
+  'preflight.missingIncomingDevice':
+    'اختر جهاز إدخال لصوت المكالمة في «الصوت» (أو استخدم صوت النظام).',
+  'preflight.goToAudio': 'الانتقال إلى الصوت',
+  'preflight.dismissAria': 'إغلاق التنبيه',
 
   'gemini.incomingVoiceLabel': 'صوت المكالمة الواردة (الآخرون)',
   'gemini.incomingVoicePlaceholder': 'اختر الصوت الوارد',
@@ -254,4 +289,30 @@ export const ar: TranslationDictionary = {
   'overlay.modeAudioShort': 'صوت',
   'overlay.modeTextShort': 'نص',
   'overlay.ariaToggleIncomingAudio': 'تبديل الصوت / النص فقط للمكالمة الواردة',
+
+  'tabs.history': 'السجل ({count})',
+  'history.title': 'المحادثات الأخيرة',
+  'history.capacityBadge': 'تم حفظ {count} / {max}',
+  'history.clearAll': 'مسح السجل',
+  'history.emptyTitle': 'لا توجد محادثات محفوظة بعد.',
+  'history.emptyHint':
+    'يحفظ LoomVoice آخر 10 مكالمات مترجمة تلقائياً عند قطع الاتصال لتتمكن من مراجعتها أو تصديرها كملف PDF.',
+  'history.exportPdf': 'تصدير PDF',
+  'history.exportingPdf': 'جارٍ التصدير...',
+  'history.exportedNotice': 'تم تصدير ملف PDF بنجاح',
+  'history.openPdf': 'فتح PDF',
+  'history.showTranscript': 'عرض النص',
+  'history.hideTranscript': 'إخفاء',
+  'history.deleteAria': 'حذف المحادثة',
+  'history.turnsCount': '{count} مداخلات',
+
+  'pdf.documentTitle': 'نص ترجمة المكالمة',
+  'pdf.outboundOnly': 'صوتك فقط (الميكروفون)',
+  'pdf.pageLabel': 'صفحة',
+  'pdf.metaLanguages': 'اللغات',
+  'pdf.metaRemoteSource': 'مصدر صوت المكالمة',
+  'pdf.metaDuration': 'المدة',
+  'pdf.metaModel': 'النموذج',
+  'pdf.transcriptSection': 'نص المحادثة ({count})',
+  'pdf.saveDialogTitle': 'تصدير نص المحادثة كملف PDF',
 };

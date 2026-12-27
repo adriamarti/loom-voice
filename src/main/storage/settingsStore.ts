@@ -74,6 +74,19 @@ export class SettingsStore {
           parsed.incomingCaptureSource === 'system_audio'
             ? parsed.incomingCaptureSource
             : DEFAULT_APP_SETTINGS.incomingCaptureSource,
+        incomingTargetAppBundleId:
+          typeof parsed.incomingTargetAppBundleId === 'string'
+            ? parsed.incomingTargetAppBundleId.trim()
+            : DEFAULT_APP_SETTINGS.incomingTargetAppBundleId,
+        incomingDuckingEnabled:
+          typeof parsed.incomingDuckingEnabled === 'boolean'
+            ? parsed.incomingDuckingEnabled
+            : DEFAULT_APP_SETTINGS.incomingDuckingEnabled,
+        incomingOriginalVolume:
+          typeof parsed.incomingOriginalVolume === 'number' &&
+          Number.isFinite(parsed.incomingOriginalVolume)
+            ? Math.max(0, Math.min(1, parsed.incomingOriginalVolume))
+            : DEFAULT_APP_SETTINGS.incomingOriginalVolume,
         shortcuts: {
           ...DEFAULT_APP_SETTINGS.shortcuts,
           ...(parsed.shortcuts ?? {}),

@@ -6,6 +6,7 @@ import { colors } from '@floogic/ui/tokens/colors.stylex';
 import { shape } from '@floogic/ui/tokens/shape.stylex';
 import { spacing } from '@floogic/ui/tokens/spacing.stylex';
 import {
+  FileDown,
   Languages,
   Mic,
   PhoneIncoming,
@@ -20,6 +21,18 @@ import { useI18n } from '../i18n/useI18n';
 type SpeakerFilter = 'all' | 'self' | 'remote';
 
 const styles = stylex.create({
+  card: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    minHeight: 0,
+  },
+  cardContent: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    minHeight: 0,
+  },
   header: {
     display: 'flex',
     alignItems: 'center',
@@ -44,8 +57,8 @@ const styles = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     gap: spacing.space2,
-    minHeight: '320px',
-    maxHeight: '460px',
+    flex: 1,
+    minHeight: '220px',
     overflowY: 'auto',
     padding: spacing.space3,
     borderRadius: shape.radiusMd,
@@ -125,6 +138,8 @@ interface TranscriptFeedProps {
   incomingEnabled: boolean;
   incomingOutputMode: IncomingOutputMode;
   onClear: () => void;
+  onExportPdf?: () => Promise<void>;
+  exportingPdf?: boolean;
 }
 
 export const TranscriptFeed: React.FC<TranscriptFeedProps> = ({
@@ -134,6 +149,8 @@ export const TranscriptFeed: React.FC<TranscriptFeedProps> = ({
   incomingEnabled,
   incomingOutputMode,
   onClear,
+  onExportPdf,
+  exportingPdf = false,
 }) => {
   const { t, langLabel } = useI18n();
   const [filter, setFilter] = useState<SpeakerFilter>('all');
@@ -150,8 +167,8 @@ export const TranscriptFeed: React.FC<TranscriptFeedProps> = ({
   }, [visibleTurns.length, transcripts]);
 
   return (
-    <Card>
-      <Card.Content>
+    <Card stylex={styles.card}>
+      <Card.Content stylex={styles.cardContent}>
         <div {...stylex.props(styles.header)}>
           <div {...stylex.props(styles.titleRow)}>
             <Languages size={18} />
@@ -202,6 +219,22 @@ export const TranscriptFeed: React.FC<TranscriptFeedProps> = ({
                   <SegmentedControl.Label>{t('transcript.filterRemote')}</SegmentedControl.Label>
                 </SegmentedControl.Item>
               </SegmentedControl>
+            )}
+
+            {onExportPdf && (
+              <Button
+                variant="secondary"
+                size="small"
+                disabled={transcripts.length === 0 || exportingPdf}
+                onClick={() => void onExportPdf()}
+              >
+                <Button.Icon>
+                  <FileDown size={14} />
+                </Button.Icon>
+                <Button.Label>
+                  {exportingPdf ? t('history.exportingPdf') : t('history.exportPdf')}
+                </Button.Label>
+              </Button>
             )}
 
             <Button

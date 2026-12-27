@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   Divider,
+  IconButton,
   Progress,
   SegmentedControl,
   Select,
@@ -20,6 +21,8 @@ import { spacing } from '@floogic/ui/tokens/spacing.stylex';
 import {
   AlertTriangle,
   Cable,
+  CheckCircle2,
+  Download,
   Headphones,
   Info,
   Laptop,
@@ -28,15 +31,17 @@ import {
   RefreshCw,
   Speaker,
   Subtitles,
-  Terminal,
+  Trash2,
   Volume2,
 } from 'lucide-react';
 import type {
   AppSettings,
   AudioDeviceInfo,
   AudioLevels,
+  CapturableAppInfo,
   IncomingCaptureSource,
   IncomingOutputMode,
+  VirtualDriverStatus,
 } from '@shared/types';
 import { isSameVirtualAudioBus } from '../audio/DeviceManager';
 import { useI18n } from '../i18n/useI18n';
@@ -149,6 +154,18 @@ const styles = stylex.create({
     borderStyle: 'solid',
     borderColor: colors.strokeInformationWeak,
   },
+  systemTapAppRow: {
+    display: 'flex',
+    alignItems: 'flex-end',
+    gap: spacing.space2,
+  },
+  systemTapAppSelectWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
+  systemTapHint: {
+    marginTop: spacing.space15,
+  },
   sourceRow: {
     display: 'flex',
     alignItems: 'center',
@@ -157,19 +174,13 @@ const styles = stylex.create({
     gap: spacing.space3,
     marginBottom: spacing.space3,
   },
-  codePill: {
-    display: 'inline-flex',
+  cardActions: {
+    display: 'flex',
     alignItems: 'center',
-    gap: spacing.space15,
-    paddingTop: spacing.space1,
-    paddingBottom: spacing.space1,
-    paddingLeft: spacing.space2,
-    paddingRight: spacing.space2,
-    borderRadius: shape.radiusSm,
-    backgroundColor: colors.backgroundSunken,
-    borderWidth: borders.hairline,
-    borderStyle: 'solid',
-    borderColor: colors.strokeWeak,
+    gap: spacing.space2,
+  },
+  driverErrorText: {
+    marginTop: spacing.space15,
   },
 });
 
@@ -177,24 +188,34 @@ interface AudioDeviceSelectorProps {
   settings: AppSettings;
   inputDevices: AudioDeviceInfo[];
   outputDevices: AudioDeviceInfo[];
+  capturableApps: CapturableAppInfo[];
   hasVirtualOutput: boolean;
   systemAudioTapSupported: boolean;
   systemAudioTapError?: string;
+  virtualDriver: VirtualDriverStatus;
   levels: AudioLevels;
   onUpdateSettings: (patch: Partial<AppSettings>) => Promise<void>;
   onRefreshDevices: () => Promise<void>;
+  onRefreshApps: () => Promise<void>;
+  onInstallDriver: () => Promise<void>;
+  onUninstallDriver: () => Promise<void>;
 }
 
 export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
   settings,
   inputDevices,
   outputDevices,
+  capturableApps,
   hasVirtualOutput,
   systemAudioTapSupported,
   systemAudioTapError,
+  virtualDriver,
   levels,
   onUpdateSettings,
   onRefreshDevices,
+  onRefreshApps,
+  onInstallDriver,
+  onUninstallDriver,
 }) => {
   const { t } = useI18n();
   const inputPct = Math.min(100, Math.round(levels.inputRms * 260));
@@ -216,20 +237,70 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
 
   return (
     <div {...stylex.props(styles.stack)}>
-      {!hasVirtualOutput && (
+      {virtualDriver.supported && (!virtualDriver.installed || virtualDriver.needsUpdate) && (
+        <Alert tone="brand" layout="horizontal">
+          <Alert.Icon stylex={styles.alertIcon}>
+            <Download size={18} />
+          </Alert.Icon>
+          <Alert.Content>
+            <Alert.Heading>
+              {virtualDriver.needsUpdate
+                ? t('driver.updateTitle')
+                : t('driver.installTitle')}
+            </Alert.Heading>
+            <Alert.Description>
+              {t('driver.installDesc')}
+              {virtualDriver.error && (
+                <div {...stylex.props(styles.driverErrorText)}>
+                  <Typography variant="bodySm" color="error">
+                    {virtualDriver.error}
+                  </Typography>
+                </div>
+              )}
+            </Alert.Description>
+            <Alert.Actions>
+              <Button
+                variant="primary"
+                tone="brand"
+                size="small"
+                disabled={virtualDriver.installing}
+                onClick={() => void onInstallDriver()}
+              >
+                <Button.Icon>
+                  <Download size={14} />
+                </Button.Icon>
+                <Button.Label>
+                  {virtualDriver.installing
+                    ? t('driver.installing')
+                    : virtualDriver.needsUpdate
+                      ? t('driver.updateBtn')
+                      : t('driver.installBtn')}
+                </Button.Label>
+              </Button>
+              <Button
+                variant="secondary"
+                size="small"
+                disabled={virtualDriver.installing}
+                onClick={() => void onRefreshDevices()}
+              >
+                <Button.Icon>
+                  <RefreshCw size={14} />
+                </Button.Icon>
+                <Button.Label>{t('alert.noVirtual.rescan')}</Button.Label>
+              </Button>
+            </Alert.Actions>
+          </Alert.Content>
+        </Alert>
+      )}
+
+      {!virtualDriver.supported && !hasVirtualOutput && (
         <Alert tone="information" layout="horizontal">
           <Alert.Icon stylex={styles.alertIcon}>
             <Info size={18} />
           </Alert.Icon>
           <Alert.Content>
             <Alert.Heading>{t('alert.noVirtual.title')}</Alert.Heading>
-            <Alert.Description>
-              {t('alert.noVirtual.desc')}{' '}
-              <span {...stylex.props(styles.codePill)}>
-                <Terminal size={12} />
-                <Typography variant="captionMd">brew install blackhole-2ch</Typography>
-              </span>
-            </Alert.Description>
+            <Alert.Description>{t('alert.noVirtual.desc')}</Alert.Description>
             <Alert.Actions>
               <Button
                 variant="secondary"
@@ -240,15 +311,6 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
                   <RefreshCw size={14} />
                 </Button.Icon>
                 <Button.Label>{t('alert.noVirtual.rescan')}</Button.Label>
-              </Button>
-              <Button
-                variant="tertiary"
-                size="small"
-                onClick={() =>
-                  void window.loomVoice.openExternal('https://existential.audio/blackhole/')
-                }
-              >
-                <Button.Label>{t('alert.noVirtual.website')}</Button.Label>
               </Button>
             </Alert.Actions>
           </Alert.Content>
@@ -262,17 +324,40 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
             <div {...stylex.props(styles.titleGroup)}>
               <Mic size={18} />
               <Card.Heading>{t('audio.routingTitle')}</Card.Heading>
+              {virtualDriver.installed && (
+                <Badge tone="success">
+                  <Badge.Icon>
+                    <CheckCircle2 size={12} />
+                  </Badge.Icon>
+                  <Badge.Label>{t('driver.installedBadge')}</Badge.Label>
+                </Badge>
+              )}
             </div>
-            <Button
-              variant="tertiary"
-              size="small"
-              onClick={() => void onRefreshDevices()}
-            >
-              <Button.Icon>
-                <RefreshCw size={14} />
-              </Button.Icon>
-              <Button.Label>{t('audio.refreshList')}</Button.Label>
-            </Button>
+            <div {...stylex.props(styles.cardActions)}>
+              {virtualDriver.installed && (
+                <Button
+                  variant="tertiary"
+                  size="small"
+                  disabled={virtualDriver.installing}
+                  onClick={() => void onUninstallDriver()}
+                >
+                  <Button.Icon>
+                    <Trash2 size={14} />
+                  </Button.Icon>
+                  <Button.Label>{t('driver.uninstallBtn')}</Button.Label>
+                </Button>
+              )}
+              <Button
+                variant="tertiary"
+                size="small"
+                onClick={() => void onRefreshDevices()}
+              >
+                <Button.Icon>
+                  <RefreshCw size={14} />
+                </Button.Icon>
+                <Button.Label>{t('audio.refreshList')}</Button.Label>
+              </Button>
+            </div>
           </div>
 
           <div {...stylex.props(styles.gridTwo)}>
@@ -315,11 +400,7 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
                 <Select.Content>
                   {outputDevices.map((d) => (
                     <Select.Item key={d.deviceId} value={d.deviceId}>
-                      {d.isRecommendedVirtual
-                        ? /virtual/i.test(d.label)
-                          ? `★ ${d.label}`
-                          : `★ ${d.label} (Virtual)`
-                        : d.label}
+                      {d.isLoomVoiceVirtual ? `★ ${d.label}` : d.label}
                     </Select.Item>
                   ))}
                 </Select.Content>
@@ -486,10 +567,55 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
           <div {...stylex.props(styles.gridTwo)}>
             <div>
               {isSystemAudioMode ? (
-                <div {...stylex.props(styles.systemTapInfoBox)}>
-                  <Typography variant="bodySm" color="strong">
-                    {t('audio.incomingSystemInfo')}
-                  </Typography>
+                <div>
+                  <div {...stylex.props(styles.systemTapAppRow)}>
+                    <div {...stylex.props(styles.systemTapAppSelectWrap)}>
+                      <Select
+                        value={settings.incomingTargetAppBundleId || '__all__'}
+                        onValueChange={(val) =>
+                          void onUpdateSettings({
+                            incomingTargetAppBundleId: val === '__all__' ? '' : val,
+                          })
+                        }
+                        disabled={!settings.incomingEnabled || !systemAudioTapSupported}
+                      >
+                        <Select.Label>{t('incoming.targetAppLabel')}</Select.Label>
+                        <Select.Trigger placeholder={t('incoming.targetAppAll')} />
+                        <Select.Content>
+                          <Select.Item value="__all__">
+                            {t('incoming.targetAppAll')}
+                          </Select.Item>
+                          {settings.incomingTargetAppBundleId &&
+                            !capturableApps.some(
+                              (a) => a.bundleId === settings.incomingTargetAppBundleId
+                            ) && (
+                              <Select.Item value={settings.incomingTargetAppBundleId}>
+                                {settings.incomingTargetAppBundleId}
+                              </Select.Item>
+                            )}
+                          {capturableApps.map((app) => (
+                            <Select.Item key={app.bundleId} value={app.bundleId}>
+                              {app.isPlayingAudio ? `● ${app.name}` : app.name}
+                            </Select.Item>
+                          ))}
+                        </Select.Content>
+                      </Select>
+                    </div>
+                    <IconButton
+                      aria-label={t('incoming.targetAppRefreshAria')}
+                      size="medium"
+                      variant="secondary"
+                      disabled={!settings.incomingEnabled || !systemAudioTapSupported}
+                      onClick={() => void onRefreshApps()}
+                    >
+                      <RefreshCw size={14} />
+                    </IconButton>
+                  </div>
+                  <div {...stylex.props(styles.systemTapHint)}>
+                    <Typography variant="captionMd" color="weak">
+                      {t('incoming.targetAppHint')}
+                    </Typography>
+                  </div>
                 </div>
               ) : (
                 <Select
@@ -620,6 +746,54 @@ export const AudioDeviceSelector: React.FC<AudioDeviceSelectorProps> = ({
               }
             />
           </div>
+
+          {isSystemAudioMode && (
+            <div {...stylex.props(styles.passthroughBox)}>
+              <div {...stylex.props(styles.passthroughHeader)}>
+                <div {...stylex.props(styles.passthroughText)}>
+                  <Typography variant="h6">
+                    {t('audio.incomingDuckingLabel')}
+                  </Typography>
+                  <Typography variant="bodySm" color="weak">
+                    {t('audio.incomingDuckingDesc')}
+                  </Typography>
+                </div>
+                <Switch>
+                  <Switch.Label>{t('audio.incomingDuckingToggle')}</Switch.Label>
+                  <Switch.Field
+                    checked={settings.incomingDuckingEnabled}
+                    disabled={
+                      !settings.incomingEnabled || settings.incomingOutputMode !== 'audio'
+                    }
+                    onCheckedChange={(checked) =>
+                      void onUpdateSettings({ incomingDuckingEnabled: checked })
+                    }
+                  />
+                </Switch>
+              </div>
+
+              {settings.incomingDuckingEnabled && (
+                <Slider
+                  label={
+                    <span {...stylex.props(styles.titleGroup)}>
+                      <Headphones size={14} />
+                      {t('audio.incomingOriginalVolume')}
+                    </span>
+                  }
+                  min={0}
+                  max={100}
+                  value={[Math.round(settings.incomingOriginalVolume * 100)]}
+                  formatValue={(v) => `${v}%`}
+                  disabled={
+                    !settings.incomingEnabled || settings.incomingOutputMode !== 'audio'
+                  }
+                  onValueChange={([v]) =>
+                    void onUpdateSettings({ incomingOriginalVolume: v / 100 })
+                  }
+                />
+              )}
+            </div>
+          )}
 
           {!isSystemAudioMode && (
             <div {...stylex.props(styles.passthroughBox)}>

@@ -475,11 +475,16 @@ export class GeminiLiveProvider implements TranslationProvider {
       }
     }
 
-    // 6. Finalize streamed text output bubble when a TEXT-modality turn completes
+    // 6. Finalize open input & output transcript bubbles when a turn completes
     const generationComplete = Boolean(
       (content as { generationComplete?: boolean }).generationComplete
     );
-    if (isTextOnly && (content.turnComplete || generationComplete)) {
+    if (content.turnComplete || generationComplete) {
+      this.callbacks.onTranscript({
+        direction: 'input',
+        text: '',
+        isFinal: true,
+      });
       this.callbacks.onTranscript({
         direction: 'output',
         text: '',

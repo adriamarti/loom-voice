@@ -1,9 +1,37 @@
 import { app } from 'electron';
-import { spawn, type ChildProcessWithoutNullStreams } from 'child_process';
+import { execFile, spawn, type ChildProcessWithoutNullStreams } from 'child_process';
 import { existsSync } from 'fs';
 import { join } from 'path';
+import type { CapturableAppInfo } from '@shared/types';
 
 const FRAME_BYTES = 1280; // 640 samples * 2 bytes (40ms @ 16kHz PCM16 LE)
+
+const KNOWN_APP_NAMES: Record<string, string> = {
+  'com.google.Chrome': 'Google Chrome',
+  'com.google.Chrome.canary': 'Google Chrome Canary',
+  'com.apple.Safari': 'Safari',
+  'us.zoom.xos': 'Zoom',
+  'com.microsoft.teams2': 'Microsoft Teams',
+  'com.microsoft.teams': 'Microsoft Teams',
+  'company.thebrowser.Browser': 'Arc',
+  'com.brave.Browser': 'Brave',
+  'com.microsoft.edgemac': 'Microsoft Edge',
+  'org.mozilla.firefox': 'Firefox',
+  'com.tinyspeck.slackmacgap': 'Slack',
+  'com.hnc.Discord': 'Discord',
+  'com.apple.FaceTime': 'FaceTime',
+  'net.whatsapp.WhatsApp': 'WhatsApp',
+  'com.cisco.webexmeetingsapp': 'Webex',
+  'com.webex.meetingmanager': 'Webex',
+  'com.loom.desktop': 'Loom',
+  'com.spotify.client': 'Spotify',
+};
+
+export function resolveKnownAppName(bundleId: string): string {
+  const clean = bundleId.trim();
+  if (!clean) return '';
+  return KNOWN_APP_NAMES[clean] ?? clean;
+}
 
 export interface SystemAudioTapCallbacks {
   onPcmChunk: (pcm16k: Uint8Array) => void;
@@ -47,11 +75,14 @@ export function resolveAudioTapBinaryPath(): string {
 export class SystemAudioTapManager {
   private child: ChildProcessWithoutNullStreams | null = null;
   private active = false;
+  private activeTargetBundleId = '';
+  private activeMuteSource = false;
   private lastError: string | undefined;
   private stdoutRemainder: Buffer = Buffer.alloc(0);
   private stderrLineBuf = '';
   private levelTick = 0;
   private intentionalStop = false;
+  private cachedAppNames = new Map<string, string>();
 
   constructor(private readonly callbacks: SystemAudioTapCallbacks) {}
 
@@ -68,9 +99,76 @@ export class SystemAudioTapManager {
     return this.lastError;
   }
 
-  start(): boolean {
+  get targetBundleId(): string {
+    return this.activeTargetBundleId;
+  }
+
+  get isMutingSource(): boolean {
+    return this.active && this.activeMuteSource;
+  }
+
+  resolveTargetAppLabel(bundleId: string): string {
+    const clean = bundleId.trim();
+    if (!clean) return '';
+    return this.cachedAppNames.get(clean) ?? resolveKnownAppName(clean);
+  }
+
+  listCapturableApps(): Promise<CapturableAppInfo[]> {
+    if (process.platform !== 'darwin') {
+      return Promise.resolve([]);
+    }
+    const binPath = resolveAudioTapBinaryPath();
+    if (!existsSync(binPath)) {
+      return Promise.resolve([]);
+    }
+
+    const appPids = app
+      .getAppMetrics()
+      .map((m) => m.pid)
+      .filter((pid) => Number.isFinite(pid) && pid > 0);
+    const args = ['--list-apps', '--root-pid', String(process.pid)];
+    if (appPids.length > 0) {
+      args.push('--exclude-pids', appPids.join(','));
+    }
+
+    return new Promise((resolvePromise) => {
+      execFile(binPath, args, { timeout: 3000 }, (err, stdout) => {
+        if (err || !stdout) {
+          resolvePromise([]);
+          return;
+        }
+        try {
+          const parsed = JSON.parse(stdout.trim()) as {
+            apps?: CapturableAppInfo[];
+          };
+          if (Array.isArray(parsed.apps)) {
+            for (const appInfo of parsed.apps) {
+              if (appInfo.bundleId && appInfo.name) {
+                this.cachedAppNames.set(appInfo.bundleId, appInfo.name);
+              }
+            }
+            resolvePromise(parsed.apps);
+            return;
+          }
+        } catch {
+          // Ignore malformed output
+        }
+        resolvePromise([]);
+      });
+    });
+  }
+
+  start(targetBundleId = '', muteSource = false): boolean {
+    const normalizedTarget = targetBundleId.trim();
     if (this.child) {
-      return true;
+      if (
+        this.activeTargetBundleId === normalizedTarget &&
+        this.activeMuteSource === muteSource
+      ) {
+        return true;
+      }
+      // Hot-switch target app or mute-source mode without disturbing Gemini Live or outbound mic
+      this.stop();
     }
 
     if (process.platform !== 'darwin') {
@@ -88,6 +186,8 @@ export class SystemAudioTapManager {
     }
 
     this.intentionalStop = false;
+    this.activeTargetBundleId = normalizedTarget;
+    this.activeMuteSource = muteSource;
     this.lastError = undefined;
     this.stdoutRemainder = Buffer.alloc(0);
     this.stderrLineBuf = '';
@@ -100,6 +200,12 @@ export class SystemAudioTapManager {
     const args = ['--root-pid', String(process.pid)];
     if (appPids.length > 0) {
       args.push('--exclude-pids', appPids.join(','));
+    }
+    if (normalizedTarget) {
+      args.push('--include-bundle-id', normalizedTarget);
+    }
+    if (muteSource) {
+      args.push('--mute-source');
     }
 
     try {
@@ -209,7 +315,7 @@ export class SystemAudioTapManager {
         message?: string;
         code?: string;
       };
-      if (evt.type === 'ready') {
+      if (evt.type === 'ready' || evt.type === 'waiting_for_app') {
         console.log('[SystemAudioTapManager] Ready:', line);
         this.lastError = undefined;
         this.active = true;

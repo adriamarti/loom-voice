@@ -1,4 +1,4 @@
-appId: com.floogic.loom-voice
+appId: com.loomvoice.app
 productName: LoomVoice
 directories:
   buildResources: build
@@ -6,6 +6,7 @@ directories:
 files:
   - out/**/*
   - resources/bin/**/*
+  - resources/driver/**/*
   - package.json
   - '!**/.vscode/*'
   - '!src/*'
