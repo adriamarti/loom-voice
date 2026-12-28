@@ -1,10 +1,12 @@
-appId: com.floogic.loom-voice
+appId: com.loomvoice.app
 productName: LoomVoice
 directories:
   buildResources: build
   output: dist
 files:
   - out/**/*
+  - resources/bin/**/*
+  - resources/driver/**/*
   - package.json
   - '!**/.vscode/*'
   - '!src/*'
@@ -19,6 +21,8 @@ mac:
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
     NSMicrophoneUsageDescription: LoomVoice necesita acceso al micrófono para capturar tu voz y traducirla en tiempo real.
+    NSAudioCaptureUsageDescription: LoomVoice captura el audio del sistema para traducir en tiempo real lo que dicen los demás participantes de tu llamada sin necesidad de cables virtuales.
+    NSSystemAudioCaptureUsageDescription: LoomVoice captura el audio del sistema para traducir en tiempo real lo que dicen los demás participantes de tu llamada sin necesidad de cables virtuales.
   target:
     - dmg
 mas:

@@ -642,6 +642,23 @@ export const GeminiSettings: React.FC<GeminiSettingsProps> = ({
                 ))}
               </Select.Content>
             </Select>
+
+            <Select
+              value={settings.incomingVoiceName}
+              onValueChange={(val) =>
+                void onUpdateSettings({ incomingVoiceName: val as GeminiVoiceName })
+              }
+            >
+              <Select.Label>{t('gemini.incomingVoiceLabel')}</Select.Label>
+              <Select.Trigger placeholder={t('gemini.incomingVoicePlaceholder')} />
+              <Select.Content>
+                {GEMINI_VOICES.map((v) => (
+                  <Select.Item key={v.id} value={v.id}>
+                    {v.id} — {voiceDesc(v.id)}
+                  </Select.Item>
+                ))}
+              </Select.Content>
+            </Select>
           </div>
 
           <div {...stylex.props(styles.voicePreviewBlock)}>

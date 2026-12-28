@@ -1,10 +1,18 @@
-import type { AudioOutputChunk, GeminiVoiceName, SessionStatus, VadMode } from '@shared/types';
+import type {
+  AudioOutputChunk,
+  GeminiVoiceName,
+  IncomingOutputMode,
+  SessionStatus,
+  VadMode,
+} from '@shared/types';
 
 export interface TranslationSessionConfig {
   model: string;
   sourceLanguage: string;
   targetLanguage: string;
   voiceName: GeminiVoiceName;
+  fallbackVoice?: Exclude<GeminiVoiceName, 'auto'>;
+  outputModality?: IncomingOutputMode;
   glossaryTerms: string[];
   vadMode: VadMode;
   allowBargeIn: boolean;

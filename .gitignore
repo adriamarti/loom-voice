@@ -1,6 +1,8 @@
 node_modules
 out
 dist
+resources/bin
+resources/driver
 .yarn/*
 !.yarn/patches
 !.yarn/plugins
@@ -9,9 +11,11 @@ dist
 !.yarn/versions
 *.log
 .DS_Store
+electron.vite.config.*.mjs
 .env
 .env.local
 .env.*
+!.env.example
 *.pem
 *.p12
 *.key

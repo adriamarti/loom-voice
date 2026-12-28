@@ -10,21 +10,21 @@ export const ru: TranslationDictionary = {
   'header.hideOverlay': 'Скрыть оверлей',
   'header.connect': 'Начать перевод',
   'header.disconnect': 'Отключить',
+  'header.guideTooltip': 'Руководство пользователя',
 
   'alert.micDenied.title': 'Доступ к микрофону запрещён',
   'alert.micDenied.desc':
     'Разрешите доступ к микрофону для LoomVoice в Системных настройках → Конфиденциальность и безопасность → Микрофон.',
   'alert.noApiKey.title': 'Укажите API-ключ Gemini для перевода',
   'alert.noApiKey.desc':
-    'Вы можете проверить маршрутизацию звука (Bypass в BlackHole) без ключа или создать API-ключ в Google AI Studio и вставить его ниже.',
+    'Вы можете проверить маршрутизацию звука (Bypass на виртуальный микрофон) без ключа или создать API-ключ в Google AI Studio и вставить его ниже.',
   'alert.noApiKey.enterBtn': 'Ввести API-ключ',
   'alert.noApiKey.getBtn': 'Получить API-ключ',
   'alert.error.title': 'Обнаружена проблема',
-  'alert.noVirtual.title': 'Виртуальное аудиоустройство не найдено (BlackHole)',
+  'alert.noVirtual.title': 'Виртуальный микрофон LoomVoice не найден',
   'alert.noVirtual.desc':
-    'Чтобы передавать переведённый голос как микрофон в Google Meet или Teams на macOS, установите BlackHole 2ch через Терминал и нажмите «Пересканировать»:',
+    'Чтобы передавать переведённый голос как микрофон в Google Meet, Teams или Zoom, установите виртуальное аудиоустройство и нажмите «Пересканировать».',
   'alert.noVirtual.rescan': 'Пересканировать',
-  'alert.noVirtual.website': 'Сайт BlackHole',
 
   'mode.translate': 'Перевод',
   'mode.bypass': 'Bypass (⌘⇧B)',
@@ -70,7 +70,7 @@ export const ru: TranslationDictionary = {
   'audio.inputPlaceholder': 'Выберите микрофон...',
   'audio.inputLevel': 'УРОВЕНЬ ВХОДА (16 КГЦ PCM)',
   'audio.outputLabel': 'Виртуальный выход (микрофон в Meet / Teams)',
-  'audio.outputPlaceholder': 'Выберите BlackHole 2ch...',
+  'audio.outputPlaceholder': 'Выберите LoomVoice...',
   'audio.outputLevel': 'ПЕРЕВЕДЁННЫЙ ВЫХОД (24 КГЦ PCM)',
   'audio.echoCancellation': 'Подавление эха',
   'audio.noiseSuppression': 'Шумоподавление',
@@ -88,6 +88,10 @@ export const ru: TranslationDictionary = {
   'app.uiLanguageDesc':
     'Выберите язык меню, элементов управления и оверлея LoomVoice (независимо от языков перевода).',
   'app.uiLanguageLabel': 'Язык приложения',
+  'app.guideTitle': 'Руководство и помощь',
+  'app.guideDesc':
+    'Пошаговая инструкция по настройке LoomVoice, виртуального микрофона, режима дубляжа и экспорта в PDF.',
+  'app.guideOpenBtn': 'Открыть руководство',
   'translator.providerTitle': 'Провайдер перевода',
   'translator.providerDesc':
     'Выберите ИИ-движок для синхронного голосового перевода. Новые провайдеры появятся в будущих обновлениях.',
@@ -118,7 +122,7 @@ export const ru: TranslationDictionary = {
   'gemini.voicePlaceholder': 'Выберите голос',
   'gemini.voiceSamplesTitle': 'Прослушать образцы голосов',
   'gemini.voiceSamplesHelp':
-    'Мгновенно воспроизводит предзаписанный локальный фрагмент каждого голоса в динамики или наушники (не в BlackHole), без расхода API.',
+    'Мгновенно воспроизводит предзаписанный локальный фрагмент каждого голоса в динамики или наушники (не в виртуальный микрофон), без расхода API.',
   'gemini.voiceOwnActive': 'Активно клонирование своего голоса',
   'gemini.voicePlayTooltip': 'Слушать {voice}',
   'gemini.voiceStopTooltip': 'Остановить',
@@ -203,4 +207,114 @@ export const ru: TranslationDictionary = {
   'tray.hideOverlay': 'Скрыть оверлей',
   'tray.openMain': 'Открыть главное окно',
   'tray.quit': 'Выйти из LoomVoice',
+
+  'incoming.label': 'Входящий звонок',
+  'incoming.modeAudio': 'Слушать',
+  'incoming.modeText': 'Только текст',
+  'incoming.callMeter': 'ЗВОНОК',
+  'incoming.setupRequired': 'Выбрать вход',
+  'incoming.targetAppLabel': 'Приложение для захвата',
+  'incoming.targetAppAll': 'Вся система',
+  'incoming.targetAppRefreshAria': 'Обновить список приложений',
+  'incoming.targetAppHint':
+    'Выберите приложение звонка, чтобы игнорировать уведомления или музыку других программ, или оставьте «Вся система».',
+
+  'transcript.filterAll': 'Все',
+  'transcript.filterSelf': 'Вы',
+  'transcript.filterRemote': 'Звонок',
+  'transcript.remote': 'Звонок ({lang})',
+  'transcript.originalLabel': 'Оригинал ({lang})',
+  'transcript.translating': 'перевод...',
+  'transcript.emptyBidirectional':
+    'Подключите Gemini Live, чтобы видеть диалог в реальном времени: ваша речь справа, а реплики собеседников слева.',
+
+  'audio.incomingTitle': 'Перевод входящего звонка (Собеседники)',
+  'audio.incomingEnable': 'Переводить звонок',
+  'audio.incomingDesc':
+    'Захватывайте звук собеседников напрямую из системного звука macOS (или виртуального входа) и переводите его голосом или только текстом.',
+  'audio.incomingInputLabel': 'Аудиовход звонка (собеседники)',
+  'audio.incomingInputPlaceholder': 'Выберите виртуальный кабель звонка...',
+  'audio.incomingInputLevel': 'ЗВУК ЗВОНКА (16 KHZ PCM)',
+  'audio.incomingModeLabel': 'Режим вывода перевода',
+  'audio.incomingModeAudio': 'Слушать + Текст',
+  'audio.incomingModeText': 'Только текст',
+  'audio.incomingOutputLevel': 'ПЕРЕВЕДЁННЫЙ ГОЛОС ЗВОНКА (24 KHZ PCM)',
+  'audio.incomingOutputLabel': 'Наушники / Динамики (слушать звонок)',
+  'audio.incomingOutputPlaceholder': 'Выход macOS по умолчанию...',
+  'audio.incomingVolume': 'Громкость входящего перевода',
+  'audio.incomingDuckingLabel': 'Режим дубляжа (приглушить оригинал)',
+  'audio.incomingDuckingDesc':
+    'В режиме прослушивания приглушает оригинальный звук звонка на фоне в наушниках, чтобы перевод был чётко слышен. Поставьте 0%, чтобы слышать только перевод.',
+  'audio.incomingDuckingToggle': 'Вкл.',
+  'audio.incomingOriginalVolume': 'Громкость оригинала (фон)',
+  'audio.incomingPassthroughLabel': 'Слушать оригинальный звук звонка (Passthrough)',
+  'audio.incomingPassthroughDesc':
+    'Также направляет непереведённый звук собеседников в наушники. Полезно, если Meet или Teams выводит звук напрямую в виртуальный кабель.',
+  'audio.incomingPassthroughVolume': 'Громкость оригинала',
+  'audio.incomingLoopbackTitle': 'Обнаружена возможная звуковая петля',
+  'audio.incomingLoopbackDesc':
+    'Вы выбрали одно и то же виртуальное устройство ({device}) для вашего выхода и входа звонка. Используйте захват системного звука или две разные виртуальные шины.',
+  'audio.incomingSourceLabel': 'Источник захвата звонка',
+  'audio.incomingSourceSystem': 'Системный звук (macOS)',
+  'audio.incomingSourceDevice': 'Устройство вручную',
+  'audio.incomingSystemInfo':
+    'Напрямую захватывает звук Meet, Teams, Zoom или любого приложения без виртуальных кабелей. Автоматически исключает звук LoomVoice, чтобы не было эха.',
+  'audio.openPrivacySettings': 'Открыть настройки приватности',
+
+  'driver.installTitle': 'Установите виртуальный микрофон LoomVoice',
+  'driver.updateTitle': 'Доступно обновление драйвера LoomVoice',
+  'driver.installDesc':
+    'Установите нативный аудиодрайвер macOS в один клик, чтобы выбирать «LoomVoice» микрофоном в Google Meet, Teams или Zoom.',
+  'driver.installBtn': 'Установить драйвер LoomVoice',
+  'driver.updateBtn': 'Обновить драйвер LoomVoice',
+  'driver.installing': 'Установка драйвера...',
+  'driver.installedBadge': 'Драйвер LoomVoice активен',
+  'driver.uninstallBtn': 'Удалить драйвер',
+
+  'preflight.title': 'Пока невозможно начать перевод',
+  'preflight.missingApiKey': 'Укажите ваш API-ключ Gemini в «Настройках переводчика».',
+  'preflight.missingDriver':
+    'Установите виртуальный микрофон LoomVoice во вкладке «Аудио», чтобы передавать переведённый голос в звонок.',
+  'preflight.micDenied':
+    'Разрешите LoomVoice доступ к микрофону в Системных настройках macOS.',
+  'preflight.missingIncomingDevice':
+    'Выберите устройство входа для входящего звонка в «Аудио» (или используйте Системный звук).',
+  'preflight.goToAudio': 'Перейти в Аудио',
+  'preflight.dismissAria': 'Закрыть уведомление',
+
+  'gemini.incomingVoiceLabel': 'Голос входящего звонка (собеседники)',
+  'gemini.incomingVoicePlaceholder': 'Выберите входящий голос',
+
+  'overlay.remoteLabel': 'ЗВОНОК ({lang})',
+  'overlay.selfLabel': 'ВЫ ({lang})',
+  'overlay.waitingRemote': 'Ожидание звука звонка...',
+  'overlay.modeAudioShort': 'ГОЛОС',
+  'overlay.modeTextShort': 'ТЕКСТ',
+  'overlay.ariaToggleIncomingAudio': 'Переключить голос / только текст для входящего звонка',
+
+  'tabs.history': 'История ({count})',
+  'history.title': 'Недавние разговоры',
+  'history.capacityBadge': 'Сохранено {count} / {max}',
+  'history.clearAll': 'Очистить историю',
+  'history.emptyTitle': 'Сохранённых разговоров пока нет.',
+  'history.emptyHint':
+    'LoomVoice автоматически сохраняет последние 10 переведённых звонков при отключении для просмотра или экспорта в PDF.',
+  'history.exportPdf': 'Экспорт в PDF',
+  'history.exportingPdf': 'Экспорт...',
+  'history.exportedNotice': 'PDF успешно сохранён',
+  'history.openPdf': 'Открыть PDF',
+  'history.showTranscript': 'Показать расшифровку',
+  'history.hideTranscript': 'Скрыть',
+  'history.deleteAria': 'Удалить разговор',
+  'history.turnsCount': 'Реплик: {count}',
+
+  'pdf.documentTitle': 'Расшифровка переведённого звонка',
+  'pdf.outboundOnly': 'Только ваш голос (Микрофон)',
+  'pdf.pageLabel': 'Страница',
+  'pdf.metaLanguages': 'Языки',
+  'pdf.metaRemoteSource': 'Источник звука звонка',
+  'pdf.metaDuration': 'Длительность',
+  'pdf.metaModel': 'Модель',
+  'pdf.transcriptSection': 'Расшифровка разговора ({count})',
+  'pdf.saveDialogTitle': 'Экспортировать расшифровку звонка в PDF',
 };

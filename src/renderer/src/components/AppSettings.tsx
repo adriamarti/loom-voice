@@ -1,8 +1,8 @@
 import React from 'react';
 import * as stylex from '@stylexjs/stylex';
-import { Card, Select } from '@floogic/ui';
+import { Button, Card, Select } from '@floogic/ui';
 import { spacing } from '@floogic/ui/tokens/spacing.stylex';
-import { Globe } from 'lucide-react';
+import { BookOpen, ExternalLink, Globe } from 'lucide-react';
 import { UI_LOCALE_OPTIONS, type UiLocale } from '@shared/i18n';
 import type { AppSettings as AppSettingsModel } from '@shared/types';
 import { useI18n } from '../i18n/useI18n';
@@ -18,11 +18,14 @@ const styles = stylex.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.space4,
+    flexWrap: 'wrap',
   },
   settingText: {
     display: 'flex',
     flexDirection: 'column',
     gap: spacing.space1,
+    flex: 1,
+    minWidth: '220px',
   },
   titleGroup: {
     display: 'flex',
@@ -34,6 +37,12 @@ const styles = stylex.create({
   },
 });
 
+export function resolveGuideUrl(locale: string): string {
+  return locale === 'es' || locale === 'ca'
+    ? 'https://loomvoice.com/guide/'
+    : 'https://loomvoice.com/en/guide/';
+}
+
 interface AppSettingsProps {
   settings: AppSettingsModel;
   onUpdateSettings: (patch: Partial<AppSettingsModel>) => Promise<void>;
@@ -43,7 +52,8 @@ export const AppSettings: React.FC<AppSettingsProps> = ({
   settings,
   onUpdateSettings,
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const guideUrl = resolveGuideUrl(locale);
 
   return (
     <div {...stylex.props(styles.stack)}>
@@ -75,6 +85,29 @@ export const AppSettings: React.FC<AppSettingsProps> = ({
                 </Select.Content>
               </Select>
             </div>
+          </div>
+        </Card.Content>
+      </Card>
+
+      <Card>
+        <Card.Content>
+          <div {...stylex.props(styles.localeRow)}>
+            <div {...stylex.props(styles.settingText)}>
+              <div {...stylex.props(styles.titleGroup)}>
+                <BookOpen size={18} />
+                <Card.Heading>{t('app.guideTitle')}</Card.Heading>
+              </div>
+              <Card.Description>{t('app.guideDesc')}</Card.Description>
+            </div>
+            <Button
+              variant="secondary"
+              onClick={() => void window.loomVoice.openExternal(guideUrl)}
+            >
+              <Button.Icon>
+                <ExternalLink size={15} />
+              </Button.Icon>
+              <Button.Label>{t('app.guideOpenBtn')}</Button.Label>
+            </Button>
           </div>
         </Card.Content>
       </Card>

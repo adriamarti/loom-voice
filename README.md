@@ -26,12 +26,8 @@ Real-time macOS voice translator for live meetings (Google Meet, Microsoft Teams
 
 ## Prerequisites (macOS)
 
-1. **Node.js** 20+ and **Yarn 4** (`corepack enable`)
-2. **BlackHole 2ch** virtual audio driver:
-   ```bash
-   brew install blackhole-2ch
-   ```
-3. A **Google AI Studio API Key** ([get one here](https://aistudio.google.com/api-keys))
+1. **Node.js** 20+, **Yarn 4** (`corepack enable`), and **Xcode Command Line Tools** (to compile the native macOS audio driver and process tap helper)
+2. A **Google AI Studio API Key** ([get one here](https://aistudio.google.com/api-keys))
 
 ## Getting Started
 
@@ -45,8 +41,8 @@ yarn dev
 ### Quick Setup in the App
 
 1. Open **Translator Settings** and save your Gemini API Key (stored encrypted in macOS Keychain).
-2. Open **Audio**, select your physical microphone as input and **BlackHole 2ch** as virtual output.
-3. In Google Meet, Microsoft Teams, or Zoom, choose **BlackHole 2ch** as your microphone.
+2. Open **Audio**, click **Install LoomVoice driver** (1-click native macOS HAL driver), and verify your physical microphone is selected as input and **LoomVoice** as virtual output.
+3. In Google Meet, Microsoft Teams, or Zoom, choose **LoomVoice** as your microphone.
 4. Click **Start translation** and speak normally. Use **Bypass** (`⌘⇧B`) anytime to pass your original voice through directly, or **Mute** (`⌘⇧M`) to silence the virtual mic.
 
 ## Scripts
