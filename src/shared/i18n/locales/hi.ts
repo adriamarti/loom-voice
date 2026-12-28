@@ -10,21 +10,21 @@ export const hi: TranslationDictionary = {
   'header.hideOverlay': 'ओवरले छिपाएँ',
   'header.connect': 'अनुवाद शुरू करें',
   'header.disconnect': 'डिस्कनेक्ट करें',
+  'header.guideTooltip': 'उपयोग मार्गदर्शिका',
 
   'alert.micDenied.title': 'माइक्रोफ़ोन अनुमति अस्वीकृत',
   'alert.micDenied.desc':
     'macOS सिस्टम सेटिंग्स → गोपनीयता और सुरक्षा → माइक्रोफ़ोन में LoomVoice के लिए अनुमति चालू करें।',
   'alert.noApiKey.title': 'अनुवाद के लिए अपनी Gemini API Key जोड़ें',
   'alert.noApiKey.desc':
-    'आप बिना कुंजी के ऑडियो रूटिंग (BlackHole बायपास) टेस्ट कर सकते हैं, या Google AI Studio में API Key बनाकर नीचे पेस्ट करें।',
+    'आप बिना कुंजी के ऑडियो रूटिंग (वर्चुअल माइक बायपास) टेस्ट कर सकते हैं, या Google AI Studio में API Key बनाकर नीचे पेस्ट करें।',
   'alert.noApiKey.enterBtn': 'API Key दर्ज करें',
   'alert.noApiKey.getBtn': 'API Key प्राप्त करें',
   'alert.error.title': 'समस्या मिली',
-  'alert.noVirtual.title': 'कोई वर्चुअल ऑडियो डिवाइस नहीं मिला (BlackHole)',
+  'alert.noVirtual.title': 'LoomVoice वर्चुअल माइक्रोफ़ोन नहीं मिला',
   'alert.noVirtual.desc':
-    'macOS पर Google Meet या Teams में अनुवादित आवाज़ भेजने के लिए Terminal में BlackHole 2ch इंस्टॉल करें और पुनः स्कैन करें:',
+    'Google Meet, Teams या Zoom में अनुवादित आवाज़ भेजने के लिए वर्चुअल ऑडियो डिवाइस इंस्टॉल करें और पुनः स्कैन करें।',
   'alert.noVirtual.rescan': 'पुनः स्कैन करें',
-  'alert.noVirtual.website': 'BlackHole वेबसाइट',
 
   'mode.translate': 'अनुवाद',
   'mode.bypass': 'बायपास (⌘⇧B)',
@@ -70,7 +70,7 @@ export const hi: TranslationDictionary = {
   'audio.inputPlaceholder': 'माइक्रोफ़ोन चुनें...',
   'audio.inputLevel': 'इनपुट स्तर (16 KHZ PCM)',
   'audio.outputLabel': 'वर्चुअल आउटपुट (Meet / Teams में माइक)',
-  'audio.outputPlaceholder': 'BlackHole 2ch चुनें...',
+  'audio.outputPlaceholder': 'LoomVoice चुनें...',
   'audio.outputLevel': 'अनुवादित आउटपुट (24 KHZ PCM)',
   'audio.echoCancellation': 'इको कैंसलेशन',
   'audio.noiseSuppression': 'शोर कम करना',
@@ -88,6 +88,10 @@ export const hi: TranslationDictionary = {
   'app.uiLanguageDesc':
     'LoomVoice के मेनू, कंट्रोल और ओवरले की भाषा चुनें (अनुवाद भाषाओं से स्वतंत्र)।',
   'app.uiLanguageLabel': 'ऐप भाषा',
+  'app.guideTitle': 'उपयोग मार्गदर्शिका और सहायता',
+  'app.guideDesc':
+    'LoomVoice, नेटिव वर्चुअल माइक्रोफ़ोन, वॉइस-ओवर मोड और PDF एक्सपोर्ट सेट अप करने के चरण-दर-चरण निर्देश।',
+  'app.guideOpenBtn': 'गाइड खोलें',
   'translator.providerTitle': 'अनुवाद प्रदाता',
   'translator.providerDesc':
     'रियल-टाइम वॉइस अनुवाद के लिए AI इंजन चुनें। भविष्य के अपडेट में और प्रदाता जोड़े जाएंगे।',
@@ -118,7 +122,7 @@ export const hi: TranslationDictionary = {
   'gemini.voicePlaceholder': 'आवाज़ चुनें',
   'gemini.voiceSamplesTitle': 'आवाज़ के नमूने सुनें',
   'gemini.voiceSamplesHelp':
-    'बिना API खर्च किए सीधे आपके स्पीकर या हेडफ़ोन पर प्रत्येक आवाज़ की प्री-रिकॉर्डेड क्लिप चलाता है (BlackHole पर कभी नहीं)।',
+    'बिना API खर्च किए सीधे आपके स्पीकर या हेडफ़ोन पर प्रत्येक आवाज़ की प्री-रिकॉर्डेड क्लिप चलाता है (वर्चुअल माइक पर कभी नहीं)।',
   'gemini.voiceOwnActive': 'स्वयं की आवाज़ रिप्लिकेशन सक्रिय',
   'gemini.voicePlayTooltip': '{voice} सुनें',
   'gemini.voiceStopTooltip': 'रोकें',
@@ -203,4 +207,114 @@ export const hi: TranslationDictionary = {
   'tray.hideOverlay': 'फ़्लोटिंग ओवरले छिपाएँ',
   'tray.openMain': 'मुख्य विंडो खोलें',
   'tray.quit': 'LoomVoice बंद करें',
+
+  'incoming.label': 'इनकमिंग कॉल',
+  'incoming.modeAudio': 'सुनें',
+  'incoming.modeText': 'केवल टेक्स्ट',
+  'incoming.callMeter': 'कॉल',
+  'incoming.setupRequired': 'इनपुट चुनें',
+  'incoming.targetAppLabel': 'कैप्चर करने वाला ऐप',
+  'incoming.targetAppAll': 'पूरा सिस्टम ऑडियो',
+  'incoming.targetAppRefreshAria': 'खुले ऐप्स रिफ़्रेश करें',
+  'incoming.targetAppHint':
+    'अन्य ऐप्स के नोटिफ़िकेशन या संगीत से बचने के लिए मीटिंग ऐप चुनें, या “पूरा सिस्टम ऑडियो” रखें।',
+
+  'transcript.filterAll': 'सभी',
+  'transcript.filterSelf': 'आप',
+  'transcript.filterRemote': 'कॉल',
+  'transcript.remote': 'कॉल ({lang})',
+  'transcript.originalLabel': 'मूल ({lang})',
+  'transcript.translating': 'अनुवाद हो रहा है...',
+  'transcript.emptyBidirectional':
+    'रीयल-टाइम बातचीत देखने के लिए Gemini Live कनेक्ट करें: आपकी बात दाईं ओर और अन्य प्रतिभागियों की बात बाईं ओर दिखेगी।',
+
+  'audio.incomingTitle': 'इनकमिंग कॉल अनुवाद (अन्य प्रतिभागी)',
+  'audio.incomingEnable': 'कॉल का अनुवाद करें',
+  'audio.incomingDesc':
+    'macOS सिस्टम ऑडियो (या वर्चुअल इनपुट) से अन्य प्रतिभागियों की आवाज़ कैप्चर करें और उसे अपनी भाषा में ऑडियो या केवल टेक्स्ट में अनुवाद करें।',
+  'audio.incomingInputLabel': 'इनकमिंग कॉल ऑडियो इनपुट (अन्य)',
+  'audio.incomingInputPlaceholder': 'कॉल वर्चुअल केबल चुनें...',
+  'audio.incomingInputLevel': 'इनकमिंग कॉल ऑडियो (16 KHZ PCM)',
+  'audio.incomingModeLabel': 'अनुवाद आउटपुट मोड',
+  'audio.incomingModeAudio': 'सुनें + टेक्स्ट',
+  'audio.incomingModeText': 'केवल टेक्स्ट',
+  'audio.incomingOutputLevel': 'अनुवादित कॉल आवाज़ (24 KHZ PCM)',
+  'audio.incomingOutputLabel': 'हेडफ़ोन / स्पीकर (कॉल सुनें)',
+  'audio.incomingOutputPlaceholder': 'डिफ़ॉल्ट macOS आउटपुट...',
+  'audio.incomingVolume': 'इनकमिंग अनुवाद वॉल्यूम',
+  'audio.incomingDuckingLabel': 'वॉइस-ओवर मोड (मूल ऑडियो धीमा करें)',
+  'audio.incomingDuckingDesc':
+    'सुनें मोड में, मूल कॉल ऑडियो को धीमा करके आपके हेडफ़ोन में पृष्ठभूमि में चलाता है ताकि अनुवाद साफ़ सुनाई दे। केवल अनुवाद सुनने के लिए इसे 0% पर सेट करें।',
+  'audio.incomingDuckingToggle': 'सक्रिय',
+  'audio.incomingOriginalVolume': 'मूल आवाज़ वॉल्यूम (बैकग्राउंड)',
+  'audio.incomingPassthroughLabel': 'कॉल का मूल ऑडियो सुनें (Passthrough)',
+  'audio.incomingPassthroughDesc':
+    'बिना अनुवाद वाली मूल कॉल आवाज़ भी हेडफ़ोन में भेजता है। यदि Meet या Teams सीधे वर्चुअल केबल पर आउटपुट करता है तो उपयोगी।',
+  'audio.incomingPassthroughVolume': 'मूल ऑडियो वॉल्यूम',
+  'audio.incomingLoopbackTitle': 'संभावित ऑडियो फ़ीडबैक लूप का पता चला',
+  'audio.incomingLoopbackDesc':
+    'आपने अपने आउटपुट और कॉल इनपुट दोनों के लिए एक ही वर्चुअल डिवाइस ({device}) चुना है। इको रोकने के लिए macOS सिस्टम ऑडियो या दो अलग वर्चुअल बस चुनें।',
+  'audio.incomingSourceLabel': 'इनकमिंग कॉल कैप्चर स्रोत',
+  'audio.incomingSourceSystem': 'सिस्टम ऑडियो (macOS)',
+  'audio.incomingSourceDevice': 'मैनुअल डिवाइस',
+  'audio.incomingSystemInfo':
+    'बिना वर्चुअल केबल या स्पीकर बदले सीधे Meet, Teams, Zoom या किसी भी ऐप का ऑडियो कैप्चर करता है। इको रोकने के लिए LoomVoice का अपना ऑडियो स्वतः हटा देता है।',
+  'audio.openPrivacySettings': 'गोपनीयता सेटिंग्स खोलें',
+
+  'driver.installTitle': 'LoomVoice वर्चुअल माइक्रोफ़ोन इंस्टॉल करें',
+  'driver.updateTitle': 'LoomVoice ड्राइवर अपडेट उपलब्ध है',
+  'driver.installDesc':
+    'एक क्लिक में नेटिव macOS ऑडियो ड्राइवर इंस्टॉल करें ताकि आप Google Meet, Teams या Zoom में सीधे “LoomVoice” माइक्रोफ़ोन चुन सकें।',
+  'driver.installBtn': 'LoomVoice ड्राइवर इंस्टॉल करें',
+  'driver.updateBtn': 'LoomVoice ड्राइवर अपडेट करें',
+  'driver.installing': 'ड्राइवर इंस्टॉल हो रहा है...',
+  'driver.installedBadge': 'LoomVoice ड्राइवर सक्रिय',
+  'driver.uninstallBtn': 'ड्राइवर अनइंस्टॉल करें',
+
+  'preflight.title': 'अभी अनुवाद शुरू नहीं किया जा सकता',
+  'preflight.missingApiKey': '“अनुवादक सेटिंग्स” में अपनी Gemini API Key सेट करें।',
+  'preflight.missingDriver':
+    'मीटिंग में अपनी अनुवादित आवाज़ भेजने के लिए “ऑडियो” में LoomVoice वर्चुअल माइक्रोफ़ोन इंस्टॉल करें।',
+  'preflight.micDenied':
+    'macOS सिस्टम सेटिंग्स में LoomVoice को माइक्रोफ़ोन की अनुमति दें।',
+  'preflight.missingIncomingDevice':
+    '“ऑडियो” में इनकमिंग कॉल के लिए इनपुट डिवाइस चुनें (या सिस्टम ऑडियो चुनें)।',
+  'preflight.goToAudio': 'ऑडियो पर जाएँ',
+  'preflight.dismissAria': 'चेतावनी बंद करें',
+
+  'gemini.incomingVoiceLabel': 'इनकमिंग कॉल आवाज़ (अन्य)',
+  'gemini.incomingVoicePlaceholder': 'इनकमिंग आवाज़ चुनें',
+
+  'overlay.remoteLabel': 'कॉल ({lang})',
+  'overlay.selfLabel': 'आप ({lang})',
+  'overlay.waitingRemote': 'कॉल ऑडियो की प्रतीक्षा है...',
+  'overlay.modeAudioShort': 'ऑडियो',
+  'overlay.modeTextShort': 'टेक्स्ट',
+  'overlay.ariaToggleIncomingAudio': 'इनकमिंग कॉल ऑडियो / केवल टेक्स्ट बदलें',
+
+  'tabs.history': 'इतिहास ({count})',
+  'history.title': 'हाल की बातचीत',
+  'history.capacityBadge': '{count} / {max} सहेजी गईं',
+  'history.clearAll': 'इतिहास साफ़ करें',
+  'history.emptyTitle': 'अभी तक कोई बातचीत सहेजी नहीं गई है।',
+  'history.emptyHint':
+    'डिस्कनेक्ट करने पर LoomVoice आपकी अंतिम 10 अनुवादित कॉल्स को अपने आप सहेजता है ताकि आप उन्हें देख या PDF में एक्सपोर्ट कर सकें।',
+  'history.exportPdf': 'PDF एक्सपोर्ट करें',
+  'history.exportingPdf': 'एक्सपोर्ट हो रहा है...',
+  'history.exportedNotice': 'PDF सफलतापूर्वक एक्सपोर्ट हो गया',
+  'history.openPdf': 'PDF खोलें',
+  'history.showTranscript': 'ट्रांसक्रिप्ट देखें',
+  'history.hideTranscript': 'छुपाएँ',
+  'history.deleteAria': 'बातचीत हटाएँ',
+  'history.turnsCount': '{count} संवाद',
+
+  'pdf.documentTitle': 'कॉल अनुवाद ट्रांसक्रिप्ट',
+  'pdf.outboundOnly': 'केवल आपकी आवाज़ (माइक्रोफ़ोन)',
+  'pdf.pageLabel': 'पृष्ठ',
+  'pdf.metaLanguages': 'भाषाएँ',
+  'pdf.metaRemoteSource': 'कॉल ऑडियो स्रोत',
+  'pdf.metaDuration': 'अवधि',
+  'pdf.metaModel': 'मॉडल',
+  'pdf.transcriptSection': 'बातचीत ट्रांसक्रिप्ट ({count})',
+  'pdf.saveDialogTitle': 'बातचीत ट्रांसक्रिप्ट को PDF के रूप में एक्सपोर्ट करें',
 };

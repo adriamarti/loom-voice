@@ -6,7 +6,7 @@ type SinkCapableAudioContext = AudioContext & {
 
 /**
  * Plays pre-generated bundled voice preview clips (./voices/<voice>.m4a)
- * instantaneously through the user's local speakers/headphones (never BlackHole).
+ * instantaneously through the user's local speakers/headphones (never the virtual mic).
  */
 export class VoicePreviewPlayer {
   private ctx: SinkCapableAudioContext | null = null;

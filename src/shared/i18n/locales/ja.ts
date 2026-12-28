@@ -10,21 +10,21 @@ export const ja: TranslationDictionary = {
   'header.hideOverlay': 'オーバーレイを隠す',
   'header.connect': '翻訳を開始',
   'header.disconnect': '切断',
+  'header.guideTooltip': '使い方ガイド',
 
   'alert.micDenied.title': 'マイクへのアクセスが拒否されました',
   'alert.micDenied.desc':
     'macOS の「システム設定 → プライバシーとセキュリティ → マイク」で LoomVoice を許可してください。',
   'alert.noApiKey.title': '翻訳を開始するには Gemini API キーを設定してください',
   'alert.noApiKey.desc':
-    'キーなしでも音声ルーティング（BlackHole へのバイパス）をテストできます。Google AI Studio で API キーを作成し、下に貼り付けてください。',
+    'キーなしでも音声ルーティング（仮想マイクへのバイパス）をテストできます。Google AI Studio で API キーを作成し、下に貼り付けてください。',
   'alert.noApiKey.enterBtn': 'API キーを入力',
   'alert.noApiKey.getBtn': 'API キーを取得',
   'alert.error.title': '問題が発生しました',
-  'alert.noVirtual.title': '仮想オーディオデバイス（BlackHole）が見つかりません',
+  'alert.noVirtual.title': 'LoomVoice 仮想マイクが見つかりません',
   'alert.noVirtual.desc':
-    '翻訳音声を Google Meet や Teams のマイクとして使うには、ターミナルで BlackHole 2ch をインストールして再スキャンしてください：',
+    '翻訳音声を Google Meet・Teams・Zoom のマイクとして使うには、仮想オーディオデバイスをインストールして再スキャンしてください。',
   'alert.noVirtual.rescan': '再スキャン',
-  'alert.noVirtual.website': 'BlackHole 公式サイト',
 
   'mode.translate': '翻訳',
   'mode.bypass': 'バイパス (⌘⇧B)',
@@ -69,7 +69,7 @@ export const ja: TranslationDictionary = {
   'audio.inputPlaceholder': 'マイクを選択...',
   'audio.inputLevel': '入力レベル (16 KHZ PCM)',
   'audio.outputLabel': '仮想出力（Meet / Teams のマイクに指定）',
-  'audio.outputPlaceholder': 'BlackHole 2ch を選択...',
+  'audio.outputPlaceholder': 'LoomVoice を選択...',
   'audio.outputLevel': '翻訳出力レベル (24 KHZ PCM)',
   'audio.echoCancellation': 'エコーキャンセル',
   'audio.noiseSuppression': 'ノイズ抑制',
@@ -87,6 +87,10 @@ export const ja: TranslationDictionary = {
   'app.uiLanguageDesc':
     'LoomVoice のメニュー、操作パネル、オーバーレイの表示言語を選びます（翻訳言語とは独立）。',
   'app.uiLanguageLabel': 'アプリの言語',
+  'app.guideTitle': '使い方ガイドとヘルプ',
+  'app.guideDesc':
+    'LoomVoice、ネイティブ仮想マイク、吹き替えモード、PDF 書き出しの設定手順を確認できます。',
+  'app.guideOpenBtn': 'ガイドを開く',
   'translator.providerTitle': '翻訳プロバイダー',
   'translator.providerDesc':
     'リアルタイム音声翻訳に使う AI エンジンを選択します。今後のアップデートで他のプロバイダーも追加されます。',
@@ -117,7 +121,7 @@ export const ja: TranslationDictionary = {
   'gemini.voicePlaceholder': '音声を選択',
   'gemini.voiceSamplesTitle': '音声サンプルを試聴',
   'gemini.voiceSamplesHelp':
-    '事前収録された各音声のローカルクリップをスピーカーやヘッドホンで即時再生します（BlackHole には送信されず、API も消費しません）。',
+    '事前収録された各音声のローカルクリップをスピーカーやヘッドホンで即時再生します（仮想マイクには送信されず、API も消費しません）。',
   'gemini.voiceOwnActive': '自分の声の再現が有効',
   'gemini.voicePlayTooltip': '{voice} を試聴',
   'gemini.voiceStopTooltip': '停止',
@@ -202,4 +206,114 @@ export const ja: TranslationDictionary = {
   'tray.hideOverlay': 'オーバーレイを隠す',
   'tray.openMain': 'メインウィンドウを開く',
   'tray.quit': 'LoomVoice を終了',
+
+  'incoming.label': '通話の翻訳',
+  'incoming.modeAudio': '音声再生',
+  'incoming.modeText': 'テキストのみ',
+  'incoming.callMeter': '通話',
+  'incoming.setupRequired': '入力を選択',
+  'incoming.targetAppLabel': 'キャプチャするアプリ',
+  'incoming.targetAppAll': 'システム全体',
+  'incoming.targetAppRefreshAria': '起動中のアプリを更新',
+  'incoming.targetAppHint':
+    '他のアプリの通知音や音楽を除外したい場合は会議アプリを選択するか、「システム全体」のままにしてください。',
+
+  'transcript.filterAll': 'すべて',
+  'transcript.filterSelf': 'あなた',
+  'transcript.filterRemote': '相手',
+  'transcript.remote': '相手（{lang}）',
+  'transcript.originalLabel': '原文（{lang}）',
+  'transcript.translating': '翻訳中...',
+  'transcript.emptyBidirectional':
+    'Gemini Live に接続すると、リアルタイムの会話が表示されます。あなたの発話は右側、相手の発話は左側に表示されます。',
+
+  'audio.incomingTitle': '着信・通話音声の翻訳（相手）',
+  'audio.incomingEnable': '通話を翻訳',
+  'audio.incomingDesc':
+    'macOS のシステム音声（または仮想オーディオ入力）から相手の音声を取得し、自分の言語へ音声またはテキストのみで翻訳します。',
+  'audio.incomingInputLabel': '通話オーディオ入力（相手）',
+  'audio.incomingInputPlaceholder': '通話用の仮想ケーブルを選択...',
+  'audio.incomingInputLevel': '通話入力レベル（16 KHZ PCM）',
+  'audio.incomingModeLabel': '翻訳の出力方式',
+  'audio.incomingModeAudio': '音声 + テキスト',
+  'audio.incomingModeText': 'テキストのみ',
+  'audio.incomingOutputLevel': '翻訳された通話音声（24 KHZ PCM）',
+  'audio.incomingOutputLabel': 'ヘッドホン / スピーカー（通話再生）',
+  'audio.incomingOutputPlaceholder': 'macOS のデフォルト出力...',
+  'audio.incomingVolume': '通話翻訳の音量',
+  'audio.incomingDuckingLabel': '吹き替えモード（元音声を下げる）',
+  'audio.incomingDuckingDesc':
+    '「音声を聴く」モードで元の通話音声を下げ、ヘッドホンの背景に流して翻訳音声を際立たせます。0%にすると翻訳のみ聞こえます。',
+  'audio.incomingDuckingToggle': '有効',
+  'audio.incomingOriginalVolume': '元の音声ボリューム（背景）',
+  'audio.incomingPassthroughLabel': '元の通話音声も聴く（Passthrough）',
+  'audio.incomingPassthroughDesc':
+    '翻訳前の元の通話音声もヘッドホンへ流します。複数出力装置を使わず Meet や Teams を直接仮想ケーブルに出力している場合に便利です。',
+  'audio.incomingPassthroughVolume': '元音声の音量',
+  'audio.incomingLoopbackTitle': 'オーディオループの可能性があります',
+  'audio.incomingLoopbackDesc':
+    '送信出力と通話入力の両方に同じ仮想デバイス（{device}）が選ばれています。ハウリングを防ぐためシステム音声取得または別々の仮想バスを使ってください。',
+  'audio.incomingSourceLabel': '通話オーディオの取得元',
+  'audio.incomingSourceSystem': 'システム音声（macOS）',
+  'audio.incomingSourceDevice': '手動デバイス',
+  'audio.incomingSystemInfo':
+    '仮想ケーブルやスピーカー設定の変更なしで Meet・Teams・Zoom などの音声を直接取得します。エコー防止のため LoomVoice 自身の音声は自動除外されます。',
+  'audio.openPrivacySettings': 'プライバシー設定を開く',
+
+  'driver.installTitle': 'LoomVoice 仮想マイクをインストール',
+  'driver.updateTitle': 'LoomVoice ドライバーの更新があります',
+  'driver.installDesc':
+    'ワンクリックで macOS ネイティブ音声ドライバーをインストールし、Google Meet・Teams・Zoom のマイクに「LoomVoice」を直接選択できます。',
+  'driver.installBtn': 'LoomVoice ドライバーをインストール',
+  'driver.updateBtn': 'LoomVoice ドライバーを更新',
+  'driver.installing': 'インストール中...',
+  'driver.installedBadge': 'LoomVoice ドライバー有効',
+  'driver.uninstallBtn': 'ドライバーをアンインストール',
+
+  'preflight.title': 'まだ翻訳を開始できません',
+  'preflight.missingApiKey': '「翻訳設定」で Gemini API キーを設定してください。',
+  'preflight.missingDriver':
+    '会議に翻訳音声を送るため、「オーディオ」で LoomVoice 仮想マイクをインストールしてください。',
+  'preflight.micDenied':
+    'macOS のシステム設定で LoomVoice のマイクアクセスを許可してください。',
+  'preflight.missingIncomingDevice':
+    '「オーディオ」で通話入力デバイスを選択してください（またはシステム音声を使用）。',
+  'preflight.goToAudio': 'オーディオへ移動',
+  'preflight.dismissAria': '警告を閉じる',
+
+  'gemini.incomingVoiceLabel': '通話翻訳の音声（相手）',
+  'gemini.incomingVoicePlaceholder': '相手の翻訳音声を選択',
+
+  'overlay.remoteLabel': '相手（{lang}）',
+  'overlay.selfLabel': 'あなた（{lang}）',
+  'overlay.waitingRemote': '通話音声を待機中...',
+  'overlay.modeAudioShort': '音声',
+  'overlay.modeTextShort': 'テキスト',
+  'overlay.ariaToggleIncomingAudio': '通話翻訳の音声 / テキストのみを切り替え',
+
+  'tabs.history': '履歴（{count}）',
+  'history.title': '最近の会話',
+  'history.capacityBadge': '{count} / {max} 件保存',
+  'history.clearAll': '履歴を消去',
+  'history.emptyTitle': '保存された会話はまだありません。',
+  'history.emptyHint':
+    '切断時に直近 10 件の翻訳通話が自動保存され、いつでも確認や PDF 書き出しができます。',
+  'history.exportPdf': 'PDF を書き出す',
+  'history.exportingPdf': '書き出し中...',
+  'history.exportedNotice': 'PDF を書き出しました',
+  'history.openPdf': 'PDF を開く',
+  'history.showTranscript': '書き起こしを見る',
+  'history.hideTranscript': '閉じる',
+  'history.deleteAria': '会話を削除',
+  'history.turnsCount': '{count} 件の発言',
+
+  'pdf.documentTitle': '通話翻訳トランスクリプト',
+  'pdf.outboundOnly': '自分の音声のみ（マイク）',
+  'pdf.pageLabel': 'ページ',
+  'pdf.metaLanguages': '言語',
+  'pdf.metaRemoteSource': '相手の音声ソース',
+  'pdf.metaDuration': '通話時間',
+  'pdf.metaModel': 'モデル',
+  'pdf.transcriptSection': '会話トランスクリプト（{count}）',
+  'pdf.saveDialogTitle': '会話トランスクリプトを PDF として書き出す',
 };

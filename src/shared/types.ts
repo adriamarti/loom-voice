@@ -2,6 +2,12 @@ import type { UiLocale } from './i18n/types';
 
 export type AudioMode = 'translate' | 'bypass' | 'mute';
 
+export type TranscriptSpeaker = 'self' | 'remote';
+
+export type IncomingOutputMode = 'audio' | 'text';
+
+export type IncomingCaptureSource = 'system_audio' | 'device';
+
 export type SessionStatus =
   | 'idle'
   | 'connecting'
@@ -123,6 +129,22 @@ export function isDedicatedTranslateModel(modelId: string): boolean {
   return modelId.includes('live-translate');
 }
 
+export const DEFAULT_TEXT_LIVE_MODEL = 'gemini-live-1';
+
+export function isAudioOnlyLiveModel(modelId: string): boolean {
+  return modelId.includes('live-translate') || modelId.includes('native-audio');
+}
+
+export function resolveLiveModelForModality(
+  modelId: string,
+  outputModality: IncomingOutputMode
+): string {
+  if (outputModality === 'text' && isAudioOnlyLiveModel(modelId)) {
+    return DEFAULT_TEXT_LIVE_MODEL;
+  }
+  return modelId;
+}
+
 export const GEMINI_VOICES: { id: GeminiVoiceName; description: string }[] = [
   { id: 'auto', description: 'Mi propia voz (Replicación instantánea en Live Translate)' },
   { id: 'Kore', description: 'Firme, clara y ejecutiva' },
@@ -150,14 +172,63 @@ export interface AudioDeviceInfo {
   kind: 'audioinput' | 'audiooutput';
   isVirtual: boolean;
   isRecommendedVirtual: boolean;
+  isLoomVoiceVirtual?: boolean;
 }
+
+export interface CapturableAppInfo {
+  bundleId: string;
+  name: string;
+  isPlayingAudio: boolean;
+  isMeetingApp: boolean;
+}
+
+export interface VirtualDriverStatus {
+  supported: boolean;
+  installed: boolean;
+  needsUpdate: boolean;
+  installedVersion?: string;
+  bundledVersion?: string;
+  installing: boolean;
+  error?: string;
+}
+
+export const DEFAULT_VIRTUAL_DRIVER_STATUS: VirtualDriverStatus = {
+  supported: false,
+  installed: false,
+  needsUpdate: false,
+  installing: false,
+};
 
 export interface TranscriptEntry {
   id: string;
+  speaker: TranscriptSpeaker;
   direction: 'input' | 'output';
   text: string;
   isFinal: boolean;
   timestamp: number;
+  language?: string;
+}
+
+export interface SavedConversation {
+  id: string;
+  startedAt: number;
+  endedAt: number;
+  durationSec: number;
+  sourceLanguage: string;
+  targetLanguage: string;
+  incomingEnabled: boolean;
+  incomingSourceLabel: string;
+  incomingTargetAppBundleId?: string;
+  model: string;
+  estimatedCostUsd: number;
+  entries: TranscriptEntry[];
+}
+
+export interface PdfExportResult {
+  saved: boolean;
+  canceled?: boolean;
+  filePath?: string;
+  error?: string;
 }
 
 export interface ShortcutSettings {
@@ -173,6 +244,18 @@ export interface AppSettings {
   monitorDeviceId: string;
   monitorEnabled: boolean;
   monitorVolume: number;
+  incomingEnabled: boolean;
+  incomingCaptureSource: IncomingCaptureSource;
+  incomingTargetAppBundleId: string;
+  incomingInputDeviceId: string;
+  incomingOutputMode: IncomingOutputMode;
+  incomingOutputDeviceId: string;
+  incomingVolume: number;
+  incomingDuckingEnabled: boolean;
+  incomingOriginalVolume: number;
+  incomingPassthroughEnabled: boolean;
+  incomingPassthroughVolume: number;
+  incomingVoiceName: GeminiVoiceName;
   sourceLanguage: string;
   targetLanguage: string;
   geminiModel: string;
@@ -196,6 +279,18 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   monitorDeviceId: '',
   monitorEnabled: false,
   monitorVolume: 0.35,
+  incomingEnabled: false,
+  incomingCaptureSource: 'system_audio',
+  incomingTargetAppBundleId: '',
+  incomingInputDeviceId: '',
+  incomingOutputMode: 'audio',
+  incomingOutputDeviceId: '',
+  incomingVolume: 0.85,
+  incomingDuckingEnabled: true,
+  incomingOriginalVolume: 0.2,
+  incomingPassthroughEnabled: false,
+  incomingPassthroughVolume: 0.35,
+  incomingVoiceName: 'auto',
   sourceLanguage: 'es',
   targetLanguage: 'en',
   geminiModel: 'gemini-4-live-translate',
@@ -220,6 +315,7 @@ export interface SessionMetrics {
   startedAt: number | null;
   audioInputBytes: number;
   audioOutputBytes: number;
+  textOutputChars: number;
   reconnectCount: number;
   estimatedCostUsd: number;
 }
@@ -227,10 +323,16 @@ export interface SessionMetrics {
 export interface RuntimeState {
   status: SessionStatus;
   statusDetail?: string;
+  incomingStatus: SessionStatus;
+  incomingStatusDetail?: string;
   mode: AudioMode;
   pttActive: boolean;
   hasApiKey: boolean;
   micPermission: MicPermissionStatus;
+  systemAudioTapSupported: boolean;
+  systemAudioTapActive: boolean;
+  systemAudioTapError?: string;
+  virtualDriver: VirtualDriverStatus;
   overlayVisible: boolean;
   metrics: SessionMetrics;
 }
@@ -238,6 +340,8 @@ export interface RuntimeState {
 export interface AudioLevels {
   inputRms: number;
   outputRms: number;
+  incomingInputRms: number;
+  incomingOutputRms: number;
 }
 
 export interface AudioOutputChunk {

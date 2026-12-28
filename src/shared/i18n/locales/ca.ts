@@ -10,21 +10,21 @@ export const ca: TranslationDictionary = {
   'header.hideOverlay': 'Amagar Overlay',
   'header.connect': 'Iniciar traducció',
   'header.disconnect': 'Desconnectar',
+  'header.guideTooltip': 'Guia d’ús',
 
   'alert.micDenied.title': 'Accés al micròfon denegat',
   'alert.micDenied.desc':
     'Activa el permís de micròfon per a LoomVoice a Configuració del Sistema → Privadesa i seguretat → Micròfon.',
   'alert.noApiKey.title': 'Configura la teva API Key de Gemini per traduir',
   'alert.noApiKey.desc':
-    'Pots provar l’enrutament d’àudio (Bypass cap a BlackHole) sense clau, o generar una API Key a Google AI Studio i enganxar-la aquí sota.',
+    'Pots provar l’enrutament d’àudio (Bypass cap al micròfon virtual) sense clau, o generar una API Key a Google AI Studio i enganxar-la aquí sota.',
   'alert.noApiKey.enterBtn': 'Introduir API Key',
   'alert.noApiKey.getBtn': 'Obtenir API Key',
   'alert.error.title': 'Incidència detectada',
-  'alert.noVirtual.title': 'No s’ha detectat cap dispositiu d’àudio virtual (BlackHole)',
+  'alert.noVirtual.title': 'No s’ha detectat el micròfon virtual de LoomVoice',
   'alert.noVirtual.desc':
-    'Per enviar la veu traduïda com a micròfon a Google Meet o Teams a macOS, instal·la BlackHole 2ch des del Terminal i prem Re-escanejar:',
+    'Per enviar la veu traduïda com a micròfon a Google Meet, Teams o Zoom, instal·la un dispositiu d’àudio virtual i prem Re-escanejar.',
   'alert.noVirtual.rescan': 'Re-escanejar',
-  'alert.noVirtual.website': 'Web de BlackHole',
 
   'mode.translate': 'Traduir',
   'mode.bypass': 'Bypass (⌘⇧B)',
@@ -70,7 +70,7 @@ export const ca: TranslationDictionary = {
   'audio.inputPlaceholder': 'Selecciona el teu micròfon...',
   'audio.inputLevel': 'NIVELL D’ENTRADA (16 KHZ PCM)',
   'audio.outputLabel': 'Sortida virtual (micròfon a Meet / Teams)',
-  'audio.outputPlaceholder': 'Selecciona BlackHole 2ch...',
+  'audio.outputPlaceholder': 'Selecciona LoomVoice...',
   'audio.outputLevel': 'SORTIDA TRADUÏDA (24 KHZ PCM)',
   'audio.echoCancellation': 'Cancel·lació d’eco',
   'audio.noiseSuppression': 'Supressió de soroll',
@@ -88,6 +88,10 @@ export const ca: TranslationDictionary = {
   'app.uiLanguageDesc':
     'Tria l’idioma dels menús, controls i overlay de LoomVoice (independent dels idiomes de traducció).',
   'app.uiLanguageLabel': 'Idioma de l’app',
+  'app.guideTitle': 'Guia d’ús i ajuda',
+  'app.guideDesc':
+    'Instruccions pas a pas per configurar LoomVoice, el micròfon virtual natiu, el mode doblatge i l’exportació a PDF.',
+  'app.guideOpenBtn': 'Obrir guia',
   'translator.providerTitle': 'Proveïdor de traducció',
   'translator.providerDesc':
     'Tria el motor d’IA per a la traducció de veu en temps real. Anirem habilitant més proveïdors en futures actualitzacions.',
@@ -118,7 +122,7 @@ export const ca: TranslationDictionary = {
   'gemini.voicePlaceholder': 'Selecciona veu',
   'gemini.voiceSamplesTitle': 'Escoltar mostres de veu',
   'gemini.voiceSamplesHelp':
-    'Reprodueix a l’instant un clip local pregravat de cada veu pels teus altaveus o auriculars (mai per BlackHole) sense consumir API.',
+    'Reprodueix a l’instant un clip local pregravat de cada veu pels teus altaveus o auriculars (mai pel micròfon virtual) sense consumir API.',
   'gemini.voiceOwnActive': 'Replicació pròpia activa',
   'gemini.voicePlayTooltip': 'Escoltar {voice}',
   'gemini.voiceStopTooltip': 'Aturar mostra',
@@ -203,4 +207,114 @@ export const ca: TranslationDictionary = {
   'tray.hideOverlay': 'Amagar Overlay flotant',
   'tray.openMain': 'Obrir finestra principal',
   'tray.quit': 'Sortir de LoomVoice',
+
+  'incoming.label': 'Trucada entrant',
+  'incoming.modeAudio': 'Escoltar',
+  'incoming.modeText': 'Només text',
+  'incoming.callMeter': 'TRUCADA',
+  'incoming.setupRequired': 'Triar entrada',
+  'incoming.targetAppLabel': 'App a capturar',
+  'incoming.targetAppAll': 'Tot el sistema',
+  'incoming.targetAppRefreshAria': 'Actualitzar apps obertes',
+  'incoming.targetAppHint':
+    'Tria l’app de la videotrucada per ignorar notificacions o música d’altres apps, o deixa «Tot el sistema».',
+
+  'transcript.filterAll': 'Tots',
+  'transcript.filterSelf': 'Tu',
+  'transcript.filterRemote': 'Trucada',
+  'transcript.remote': 'Trucada ({lang})',
+  'transcript.originalLabel': 'Original ({lang})',
+  'transcript.translating': 'traduint...',
+  'transcript.emptyBidirectional':
+    'Connecta Gemini Live per veure aquí la conversa en temps real: les teves intervencions a la dreta i el que diuen els altres a l’esquerra.',
+
+  'audio.incomingTitle': 'Traducció de la trucada entrant (Altres)',
+  'audio.incomingEnable': 'Traduir trucada',
+  'audio.incomingDesc':
+    'Captura l’àudio dels altres participants directament des de macOS (o des d’una entrada virtual) i tradueix-lo al teu idioma amb veu o només text.',
+  'audio.incomingInputLabel': 'Entrada d’àudio de la trucada (altres)',
+  'audio.incomingInputPlaceholder': 'Selecciona el cable virtual de la trucada...',
+  'audio.incomingInputLevel': 'ÀUDIO DE LA TRUCADA (16 KHZ PCM)',
+  'audio.incomingModeLabel': 'Com rebre la traducció',
+  'audio.incomingModeAudio': 'Escoltar + Text',
+  'audio.incomingModeText': 'Només text',
+  'audio.incomingOutputLevel': 'VEU TRADUÏDA ENTRANT (24 KHZ PCM)',
+  'audio.incomingOutputLabel': 'Auriculars / Altaveus (escoltar trucada)',
+  'audio.incomingOutputPlaceholder': 'Sortida predeterminada de macOS...',
+  'audio.incomingVolume': 'Volum traducció entrant',
+  'audio.incomingDuckingLabel': 'Mode doblatge (atenuar veu original)',
+  'audio.incomingDuckingDesc':
+    'En mode Escoltar, baixa el volum de la veu original de la trucada i la manté de fons als auriculars perquè destaqui la traducció. Posa-ho al 0% per sentir només la traducció.',
+  'audio.incomingDuckingToggle': 'Actiu',
+  'audio.incomingOriginalVolume': 'Volum veu original (fons)',
+  'audio.incomingPassthroughLabel': 'Escoltar àudio original de la trucada (Passthrough)',
+  'audio.incomingPassthroughDesc':
+    'Reenvia també la veu original sense traduir als auriculars. Útil si Meet o Teams apunta directament al cable virtual sense sortida múltiple.',
+  'audio.incomingPassthroughVolume': 'Volum àudio original',
+  'audio.incomingLoopbackTitle': 'Possible bucle d’àudio detectat',
+  'audio.incomingLoopbackDesc':
+    'Has seleccionat el mateix dispositiu virtual ({device}) per a la teva sortida i per a l’entrada de la trucada. Fes servir la captura nativa de macOS o dos busos virtuals diferents per evitar eco.',
+  'audio.incomingSourceLabel': 'Font de captura de la trucada',
+  'audio.incomingSourceSystem': 'Àudio del sistema (macOS)',
+  'audio.incomingSourceDevice': 'Dispositiu manual',
+  'audio.incomingSystemInfo':
+    'Captura directament Meet, Teams, Zoom o qualsevol app sense cables virtuals ni canvis d’altaveus. Exclou automàticament l’àudio de LoomVoice per evitar eco.',
+  'audio.openPrivacySettings': 'Obrir Ajustos de Privacitat',
+
+  'driver.installTitle': 'Instal·la el micròfon virtual de LoomVoice',
+  'driver.updateTitle': 'Actualització del driver de LoomVoice disponible',
+  'driver.installDesc':
+    'Instal·la en un clic el driver natiu de macOS per triar «LoomVoice» directament com a micròfon a Google Meet, Microsoft Teams o Zoom.',
+  'driver.installBtn': 'Instal·lar driver LoomVoice',
+  'driver.updateBtn': 'Actualitzar driver LoomVoice',
+  'driver.installing': 'Instal·lant driver...',
+  'driver.installedBadge': 'Driver LoomVoice actiu',
+  'driver.uninstallBtn': 'Desinstal·lar driver',
+
+  'preflight.title': 'Encara no es pot iniciar la traducció',
+  'preflight.missingApiKey': 'Configura la teva API Key de Gemini a «Ajustos del traductor».',
+  'preflight.missingDriver':
+    'Instal·la el micròfon virtual de LoomVoice a «Àudio» per enviar la veu traduïda a la reunió.',
+  'preflight.micDenied':
+    'Autoritza l’accés al micròfon per a LoomVoice als Ajustos del Sistema de macOS.',
+  'preflight.missingIncomingDevice':
+    'Selecciona un dispositiu d’entrada per a la trucada entrant a «Àudio» (o usa Àudio del sistema).',
+  'preflight.goToAudio': 'Anar a Àudio',
+  'preflight.dismissAria': 'Tancar avís',
+
+  'gemini.incomingVoiceLabel': 'Veu de la trucada entrant (altres)',
+  'gemini.incomingVoicePlaceholder': 'Selecciona veu entrant',
+
+  'overlay.remoteLabel': 'TRUCADA ({lang})',
+  'overlay.selfLabel': 'TU ({lang})',
+  'overlay.waitingRemote': 'Esperant àudio de la trucada...',
+  'overlay.modeAudioShort': 'VEU',
+  'overlay.modeTextShort': 'TEXT',
+  'overlay.ariaToggleIncomingAudio': 'Alternar àudio / només text a la trucada entrant',
+
+  'tabs.history': 'Historial ({count})',
+  'history.title': 'Últimes converses',
+  'history.capacityBadge': '{count} / {max} desades',
+  'history.clearAll': 'Netejar historial',
+  'history.emptyTitle': 'Encara no hi ha converses desades.',
+  'history.emptyHint':
+    'LoomVoice desa automàticament les teves últimes 10 trucades en desconnectar per poder consultar-les o exportar-les a PDF.',
+  'history.exportPdf': 'Exportar PDF',
+  'history.exportingPdf': 'Exportant...',
+  'history.exportedNotice': 'PDF exportat correctament',
+  'history.openPdf': 'Obrir PDF',
+  'history.showTranscript': 'Veure transcripció',
+  'history.hideTranscript': 'Amagar',
+  'history.deleteAria': 'Eliminar conversa',
+  'history.turnsCount': '{count} intervencions',
+
+  'pdf.documentTitle': 'Transcripció de trucada traduïda',
+  'pdf.outboundOnly': 'Només la teva veu (Micròfon)',
+  'pdf.pageLabel': 'Pàgina',
+  'pdf.metaLanguages': 'Idiomes',
+  'pdf.metaRemoteSource': 'Origen de la trucada',
+  'pdf.metaDuration': 'Durada',
+  'pdf.metaModel': 'Model',
+  'pdf.transcriptSection': 'Transcripció de la conversa ({count})',
+  'pdf.saveDialogTitle': 'Exportar transcripció de la trucada en PDF',
 };

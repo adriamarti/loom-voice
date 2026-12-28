@@ -61,6 +61,32 @@ export class SettingsStore {
           DEFAULT_APP_SETTINGS.targetLanguage
         ),
         voiceName: normalizeVoiceName(parsed.voiceName, DEFAULT_APP_SETTINGS.voiceName),
+        incomingVoiceName: normalizeVoiceName(
+          parsed.incomingVoiceName,
+          DEFAULT_APP_SETTINGS.incomingVoiceName
+        ),
+        incomingOutputMode:
+          parsed.incomingOutputMode === 'text' || parsed.incomingOutputMode === 'audio'
+            ? parsed.incomingOutputMode
+            : DEFAULT_APP_SETTINGS.incomingOutputMode,
+        incomingCaptureSource:
+          parsed.incomingCaptureSource === 'device' ||
+          parsed.incomingCaptureSource === 'system_audio'
+            ? parsed.incomingCaptureSource
+            : DEFAULT_APP_SETTINGS.incomingCaptureSource,
+        incomingTargetAppBundleId:
+          typeof parsed.incomingTargetAppBundleId === 'string'
+            ? parsed.incomingTargetAppBundleId.trim()
+            : DEFAULT_APP_SETTINGS.incomingTargetAppBundleId,
+        incomingDuckingEnabled:
+          typeof parsed.incomingDuckingEnabled === 'boolean'
+            ? parsed.incomingDuckingEnabled
+            : DEFAULT_APP_SETTINGS.incomingDuckingEnabled,
+        incomingOriginalVolume:
+          typeof parsed.incomingOriginalVolume === 'number' &&
+          Number.isFinite(parsed.incomingOriginalVolume)
+            ? Math.max(0, Math.min(1, parsed.incomingOriginalVolume))
+            : DEFAULT_APP_SETTINGS.incomingOriginalVolume,
         shortcuts: {
           ...DEFAULT_APP_SETTINGS.shortcuts,
           ...(parsed.shortcuts ?? {}),

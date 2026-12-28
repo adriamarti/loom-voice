@@ -10,21 +10,21 @@ export const zh: TranslationDictionary = {
   'header.hideOverlay': '隐藏悬浮窗',
   'header.connect': '开始翻译',
   'header.disconnect': '断开连接',
+  'header.guideTooltip': '使用指南',
 
   'alert.micDenied.title': '麦克风权限被拒绝',
   'alert.micDenied.desc':
     '请在 macOS「系统设置 → 隐私与安全性 → 麦克风」中为 LoomVoice 开启麦克风权限。',
   'alert.noApiKey.title': '配置您的 Gemini API Key 以开始翻译',
   'alert.noApiKey.desc':
-    '无需密钥即可测试音频路由（直通至 BlackHole），或在 Google AI Studio 创建 API Key 后粘贴到下方。',
+    '无需密钥即可测试音频路由（直通至虚拟麦克风），或在 Google AI Studio 创建 API Key 后粘贴到下方。',
   'alert.noApiKey.enterBtn': '输入 API Key',
   'alert.noApiKey.getBtn': '获取 API Key',
   'alert.error.title': '检测到异常',
-  'alert.noVirtual.title': '未检测到虚拟音频设备 (BlackHole)',
+  'alert.noVirtual.title': '未检测到 LoomVoice 虚拟麦克风',
   'alert.noVirtual.desc':
-    '要在 macOS 上将翻译后的语音作为麦克风输出至 Google Meet 或 Teams，请先在终端安装 BlackHole 2ch 并点击重新扫描：',
+    '要将翻译后的语音作为麦克风输出至 Google Meet、Teams 或 Zoom，请安装虚拟音频设备并点击重新扫描。',
   'alert.noVirtual.rescan': '重新扫描',
-  'alert.noVirtual.website': 'BlackHole 官网',
 
   'mode.translate': '翻译',
   'mode.bypass': '直通 (⌘⇧B)',
@@ -69,7 +69,7 @@ export const zh: TranslationDictionary = {
   'audio.inputPlaceholder': '选择麦克风...',
   'audio.inputLevel': '输入电平 (16 KHZ PCM)',
   'audio.outputLabel': '虚拟输出（在 Meet / Teams 中选作麦克风）',
-  'audio.outputPlaceholder': '选择 BlackHole 2ch...',
+  'audio.outputPlaceholder': '选择 LoomVoice...',
   'audio.outputLevel': '翻译输出电平 (24 KHZ PCM)',
   'audio.echoCancellation': '回声消除',
   'audio.noiseSuppression': '降噪',
@@ -87,6 +87,10 @@ export const zh: TranslationDictionary = {
   'app.uiLanguageDesc':
     '选择 LoomVoice 菜单、控件和悬浮窗的显示语言（独立于语音翻译语言对）。',
   'app.uiLanguageLabel': '应用语言',
+  'app.guideTitle': '使用指南与帮助',
+  'app.guideDesc':
+    '了解如何配置 LoomVoice、原生虚拟麦克风、配音模式以及导出 PDF 的分步说明。',
+  'app.guideOpenBtn': '打开指南',
   'translator.providerTitle': '翻译服务提供商',
   'translator.providerDesc':
     '选择用于实时语音同传的 AI 引擎。未来更新中将陆续开放更多服务商。',
@@ -116,7 +120,7 @@ export const zh: TranslationDictionary = {
   'gemini.voicePlaceholder': '选择音色',
   'gemini.voiceSamplesTitle': '试听音色样本',
   'gemini.voiceSamplesHelp':
-    '通过本地扬声器或耳机即时播放预录制的音色样本（绝不输出到 BlackHole），不消耗 API 额度。',
+    '通过本地扬声器或耳机即时播放预录制的音色样本（绝不输出到虚拟麦克风），不消耗 API 额度。',
   'gemini.voiceOwnActive': '本人声线复刻已启用',
   'gemini.voicePlayTooltip': '试听 {voice}',
   'gemini.voiceStopTooltip': '停止试听',
@@ -200,4 +204,114 @@ export const zh: TranslationDictionary = {
   'tray.hideOverlay': '隐藏悬浮窗',
   'tray.openMain': '打开主窗口',
   'tray.quit': '退出 LoomVoice',
+
+  'incoming.label': '来电翻译',
+  'incoming.modeAudio': '语音播放',
+  'incoming.modeText': '仅文字',
+  'incoming.callMeter': '通话',
+  'incoming.setupRequired': '选择输入源',
+  'incoming.targetAppLabel': '捕获的应用',
+  'incoming.targetAppAll': '全部系统音频',
+  'incoming.targetAppRefreshAria': '刷新运行中的应用',
+  'incoming.targetAppHint':
+    '选择会议应用以过滤其他应用的通知或音乐，或保持“全部系统音频”。',
+
+  'transcript.filterAll': '全部',
+  'transcript.filterSelf': '你',
+  'transcript.filterRemote': '对方',
+  'transcript.remote': '对方（{lang}）',
+  'transcript.originalLabel': '原文（{lang}）',
+  'transcript.translating': '翻译中...',
+  'transcript.emptyBidirectional':
+    '连接 Gemini Live 后即可在此查看实时双语对话：你的发言显示在右侧，对方发言显示在左侧。',
+
+  'audio.incomingTitle': '通话来电翻译（对方声音）',
+  'audio.incomingEnable': '翻译对方声音',
+  'audio.incomingDesc':
+    '直接通过 macOS 系统音频（或虚拟输入设备）捕获其他与会者的声音，并以语音或纯文字实时翻译为你的语言。',
+  'audio.incomingInputLabel': '通话音频输入（对方）',
+  'audio.incomingInputPlaceholder': '选择通话虚拟声卡...',
+  'audio.incomingInputLevel': '通话输入电平（16 KHZ PCM）',
+  'audio.incomingModeLabel': '翻译输出方式',
+  'audio.incomingModeAudio': '语音 + 文字',
+  'audio.incomingModeText': '仅文字',
+  'audio.incomingOutputLevel': '对方译文语音（24 KHZ PCM）',
+  'audio.incomingOutputLabel': '耳机 / 扬声器（收听通话翻译）',
+  'audio.incomingOutputPlaceholder': 'macOS 默认输出...',
+  'audio.incomingVolume': '对方翻译音量',
+  'audio.incomingDuckingLabel': '配音模式（压低原声）',
+  'audio.incomingDuckingDesc':
+    '在“收听”模式下，将原通话声音压低作为耳机背景音，让翻译声音更清晰。设为 0% 可只听翻译。',
+  'audio.incomingDuckingToggle': '开启',
+  'audio.incomingOriginalVolume': '原声音量（背景）',
+  'audio.incomingPassthroughLabel': '同时收听通话原声（Passthrough）',
+  'audio.incomingPassthroughDesc':
+    '将未翻译的对方原声同步输出到耳机。当 Meet 或 Teams 直接输出到虚拟声卡而未使用多输出设备时非常有用。',
+  'audio.incomingPassthroughVolume': '原声音量',
+  'audio.incomingLoopbackTitle': '检测到潜在音频回环',
+  'audio.incomingLoopbackDesc':
+    '你为去电输出和来电输入选择了同一个虚拟设备（{device}）。请使用系统音频捕获或两个独立的虚拟通道以避免回声循环。',
+  'audio.incomingSourceLabel': '通话音频捕获来源',
+  'audio.incomingSourceSystem': '系统音频（macOS）',
+  'audio.incomingSourceDevice': '手动选择设备',
+  'audio.incomingSystemInfo':
+    '直接捕获 Meet、Teams、Zoom 或任意应用的音频，无需虚拟声卡或更改扬声器。系统会自动排除 LoomVoice 自身音频以防止回声。',
+  'audio.openPrivacySettings': '打开隐私设置',
+
+  'driver.installTitle': '安装 LoomVoice 虚拟麦克风',
+  'driver.updateTitle': 'LoomVoice 驱动有可用更新',
+  'driver.installDesc':
+    '一键安装原生 macOS 音频驱动，即可在 Google Meet、Teams 或 Zoom 中直接选择“LoomVoice”作为麦克风。',
+  'driver.installBtn': '安装 LoomVoice 驱动',
+  'driver.updateBtn': '更新 LoomVoice 驱动',
+  'driver.installing': '正在安装驱动...',
+  'driver.installedBadge': 'LoomVoice 驱动已启用',
+  'driver.uninstallBtn': '卸载驱动',
+
+  'preflight.title': '暂时无法开始翻译',
+  'preflight.missingApiKey': '请在“翻译器设置”中配置你的 Gemini API Key。',
+  'preflight.missingDriver':
+    '请在“音频”中安装 LoomVoice 虚拟麦克风，以将翻译后的语音发送到会议。',
+  'preflight.micDenied':
+    '请在 macOS 系统设置中授予 LoomVoice 麦克风访问权限。',
+  'preflight.missingIncomingDevice':
+    '请在“音频”中选择来电音频输入设备（或切换为系统音频）。',
+  'preflight.goToAudio': '前往音频',
+  'preflight.dismissAria': '关闭提示',
+
+  'gemini.incomingVoiceLabel': '对方翻译语音（来电）',
+  'gemini.incomingVoicePlaceholder': '选择对方语音',
+
+  'overlay.remoteLabel': '对方（{lang}）',
+  'overlay.selfLabel': '你（{lang}）',
+  'overlay.waitingRemote': '等待对方通话语音...',
+  'overlay.modeAudioShort': '语音',
+  'overlay.modeTextShort': '文字',
+  'overlay.ariaToggleIncomingAudio': '切换来电翻译语音 / 仅文字',
+
+  'tabs.history': '历史记录（{count}）',
+  'history.title': '最近对话',
+  'history.capacityBadge': '已保存 {count} / {max}',
+  'history.clearAll': '清空历史',
+  'history.emptyTitle': '暂无已保存的对话。',
+  'history.emptyHint':
+    '断开连接时，LoomVoice 会自动保存最近 10 次通话翻译记录，方便随时回看或导出为 PDF。',
+  'history.exportPdf': '导出 PDF',
+  'history.exportingPdf': '正在导出...',
+  'history.exportedNotice': 'PDF 导出成功',
+  'history.openPdf': '打开 PDF',
+  'history.showTranscript': '查看记录',
+  'history.hideTranscript': '收起',
+  'history.deleteAria': '删除对话',
+  'history.turnsCount': '{count} 条对话',
+
+  'pdf.documentTitle': '通话翻译记录',
+  'pdf.outboundOnly': '仅本端语音（麦克风）',
+  'pdf.pageLabel': '第',
+  'pdf.metaLanguages': '语言',
+  'pdf.metaRemoteSource': '对方音频来源',
+  'pdf.metaDuration': '时长',
+  'pdf.metaModel': '模型',
+  'pdf.transcriptSection': '对话转录（{count}）',
+  'pdf.saveDialogTitle': '将通话记录导出为 PDF',
 };

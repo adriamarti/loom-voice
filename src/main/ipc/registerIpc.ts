@@ -1,6 +1,15 @@
 import { ipcMain, shell, systemPreferences } from 'electron';
+import { existsSync } from 'fs';
 import { IPC_CHANNELS } from '@shared/ipcChannels';
-import type { AppSettings, AudioMode, MicPermissionStatus } from '@shared/types';
+import type {
+  AppSettings,
+  AudioMode,
+  CapturableAppInfo,
+  MicPermissionStatus,
+  PdfExportResult,
+  SavedConversation,
+  VirtualDriverStatus,
+} from '@shared/types';
 import type { SessionManager } from '../sessionManager';
 import type { CredentialProvider } from '../storage/credentialProvider';
 import type { SettingsStore } from '../storage/settingsStore';
@@ -11,6 +20,17 @@ export interface IpcContext {
   sessionManager: SessionManager;
   onSettingsUpdated: (settings: AppSettings) => void;
   onToggleOverlay: (explicitVisible?: boolean) => boolean;
+  onStartSystemAudioTap: () => boolean;
+  onStopSystemAudioTap: () => void;
+  onListCapturableApps: () => Promise<CapturableAppInfo[]>;
+  onGetDriverStatus: () => VirtualDriverStatus;
+  onInstallDriver: () => Promise<VirtualDriverStatus>;
+  onUninstallDriver: () => Promise<VirtualDriverStatus>;
+  onListConversations: () => SavedConversation[];
+  onDeleteConversation: (id: string) => SavedConversation[];
+  onClearConversations: () => SavedConversation[];
+  onExportConversationPdf: (id: string) => Promise<PdfExportResult>;
+  onExportCurrentConversationPdf: () => Promise<PdfExportResult>;
 }
 
 export function getMacMicPermissionStatus(): MicPermissionStatus {
@@ -74,6 +94,9 @@ export function registerIpcHandlers(ctx: IpcContext): void {
 
   ipcMain.handle(IPC_CHANNELS.SESSION_CONNECT, async () => {
     const settings = ctx.settingsStore.get();
+    if (settings.incomingEnabled && settings.incomingCaptureSource === 'system_audio') {
+      ctx.onStartSystemAudioTap();
+    }
     await ctx.sessionManager.connect(settings);
     return ctx.sessionManager.getState();
   });
@@ -109,6 +132,14 @@ export function registerIpcHandlers(ctx: IpcContext): void {
     }
   });
 
+  ipcMain.on(IPC_CHANNELS.INCOMING_AUDIO_INPUT_CHUNK, (_event, chunk: unknown) => {
+    if (chunk instanceof Uint8Array) {
+      ctx.sessionManager.handleIncomingAudioChunk(
+        new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength)
+      );
+    }
+  });
+
   ipcMain.handle(IPC_CHANNELS.STATE_GET, () => ctx.sessionManager.getState());
 
   ipcMain.handle(IPC_CHANNELS.TRANSCRIPT_HISTORY_GET, () =>
@@ -120,15 +151,62 @@ export function registerIpcHandlers(ctx: IpcContext): void {
     return true;
   });
 
+  ipcMain.handle(IPC_CHANNELS.CONVERSATIONS_LIST, () => ctx.onListConversations());
+
+  ipcMain.handle(IPC_CHANNELS.CONVERSATIONS_DELETE, (_event, id: string) =>
+    ctx.onDeleteConversation(id)
+  );
+
+  ipcMain.handle(IPC_CHANNELS.CONVERSATIONS_CLEAR, () => ctx.onClearConversations());
+
+  ipcMain.handle(IPC_CHANNELS.CONVERSATIONS_EXPORT_PDF, (_event, id: string) =>
+    ctx.onExportConversationPdf(id)
+  );
+
+  ipcMain.handle(IPC_CHANNELS.CONVERSATIONS_EXPORT_CURRENT_PDF, () =>
+    ctx.onExportCurrentConversationPdf()
+  );
+
   ipcMain.handle(IPC_CHANNELS.OVERLAY_TOGGLE, () => ctx.onToggleOverlay());
 
   ipcMain.handle(IPC_CHANNELS.OVERLAY_SET_VISIBLE, (_event, visible: boolean) =>
     ctx.onToggleOverlay(visible)
   );
 
+  ipcMain.handle(IPC_CHANNELS.INCOMING_TAP_START, () => ctx.onStartSystemAudioTap());
+
+  ipcMain.handle(IPC_CHANNELS.INCOMING_TAP_STOP, () => {
+    ctx.onStopSystemAudioTap();
+    return true;
+  });
+
+  ipcMain.handle(IPC_CHANNELS.INCOMING_TAP_LIST_APPS, () =>
+    ctx.onListCapturableApps()
+  );
+
+  ipcMain.handle(IPC_CHANNELS.DRIVER_STATUS_GET, () => ctx.onGetDriverStatus());
+
+  ipcMain.handle(IPC_CHANNELS.DRIVER_INSTALL, () => ctx.onInstallDriver());
+
+  ipcMain.handle(IPC_CHANNELS.DRIVER_UNINSTALL, () => ctx.onUninstallDriver());
+
   ipcMain.handle(IPC_CHANNELS.SYSTEM_OPEN_EXTERNAL, async (_event, url: string) => {
     if (/^https?:\/\//i.test(url)) {
       await shell.openExternal(url);
+    }
+  });
+
+  ipcMain.handle(IPC_CHANNELS.SYSTEM_OPEN_AUDIO_CAPTURE_SETTINGS, async () => {
+    if (process.platform === 'darwin') {
+      await shell.openExternal(
+        'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture'
+      );
+    }
+  });
+
+  ipcMain.handle(IPC_CHANNELS.SYSTEM_OPEN_PATH, async (_event, filePath: string) => {
+    if (typeof filePath === 'string' && /\.pdf$/i.test(filePath) && existsSync(filePath)) {
+      await shell.openPath(filePath);
     }
   });
 }
