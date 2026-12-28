@@ -17,7 +17,10 @@
     "test:watch": "vitest",
     "voices:generate": "node scripts/generate-voice-previews.mjs",
     "dist:mac": "yarn build && electron-builder --mac dmg",
-    "dist:mas": "yarn build && electron-builder --mac mas-dev"
+    "dist:mas": "yarn build && electron-builder --mac mas-dev",
+    "release:patch": "node scripts/release-mac.mjs patch",
+    "release:minor": "node scripts/release-mac.mjs minor",
+    "release:major": "node scripts/release-mac.mjs major"
   },
   "dependencies": {
     "@floogic/ui": "^0.3.1",
