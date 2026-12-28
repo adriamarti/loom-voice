@@ -19,7 +19,10 @@
     "voices:generate": "node scripts/generate-voice-previews.mjs",
     "dist:mac": "node scripts/build-macos-audio-tap.mjs --universal && node scripts/build-macos-virtual-driver.mjs --universal && yarn typecheck && electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg",
     "dist:mac:release": "node scripts/dist-mac-release.mjs",
-    "dist:mas": "yarn build && electron-builder --mac mas-dev"
+    "dist:mas": "yarn build && electron-builder --mac mas-dev",
+    "release:patch": "node scripts/release-mac.mjs patch",
+    "release:minor": "node scripts/release-mac.mjs minor",
+    "release:major": "node scripts/release-mac.mjs major"
   },
   "dependencies": {
     "@floogic/ui": "^0.3.1",
