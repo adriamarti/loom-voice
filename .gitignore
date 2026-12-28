@@ -11,6 +11,7 @@ resources/driver
 !.yarn/versions
 *.log
 .DS_Store
+electron.vite.config.*.mjs
 .env
 .env.local
 .env.*
