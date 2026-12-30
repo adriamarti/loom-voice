@@ -20,7 +20,7 @@
 
 #define kPlugIn_BundleID            "com.loomvoice.app.driver"
 #define kDevice_Name                "LoomVoice"
-#define kDevice_Manufacturer        "Floogic"
+#define kDevice_Manufacturer        "Adria Marti Blasco"
 #define kDevice_UID                 "com.loomvoice.app.virtual-mic"
 #define kDevice_ModelUID            "com.loomvoice.app.virtual-mic.model"
 

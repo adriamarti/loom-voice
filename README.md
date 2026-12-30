@@ -71,7 +71,7 @@ LoomVoice is a public repository and community contributions are welcome!
 
 ## License
 
-Copyright © 2026 Floogic (`@adriamarti`). **Personal Use Only — Non-Commercial.**
+Copyright © 2026 Adria Marti Blasco (`@adriamarti`). **Personal Use Only — Non-Commercial.**
 
 - **Allowed:** Viewing, downloading, compiling, modifying, and running LoomVoice **locally for personal, non-commercial use**, as well as submitting contributions (Issues/PRs) to this repository.
 - **Not allowed:** Any commercial use, selling/reselling/sublicensing, bundling in paid products, or hosting/offering LoomVoice (original or modified) as a service to third parties (SaaS, managed service, API, client deliverable, etc.) without prior written permission.
