@@ -2,6 +2,8 @@
 
 Real-time macOS voice translator for live meetings (Google Meet, Microsoft Teams, Zoom) powered by **Gemini Live API**. Speak naturally in your own language and route the translated voice straight into any meeting app as a virtual microphone.
 
+> **Personal use only:** This repository is strictly for personal, non-commercial, local use. Commercial use, resale, and offering it as a service to third parties are prohibited. See [License](#license) for details.
+
 > **Current status:** LoomVoice currently supports **Google Gemini Live** models (Bring Your Own Key via macOS Keychain) and outgoing voice translation on macOS. Support for additional AI providers/models, incoming speech translation, and a native AudioDriverKit virtual mic are on the roadmap.
 
 ## Features
@@ -66,3 +68,12 @@ LoomVoice is a public repository and community contributions are welcome!
   2. Make sure tests and builds pass (`yarn test && yarn build`).
   3. Open a Pull Request describing your changes clearly.
 - **Merge Policy:** Only the repository owner (`@adriamarti`) can approve and merge Pull Requests into `main`. Direct pushes to `main` are restricted.
+
+## License
+
+Copyright © 2026 Floogic (`@adriamarti`). **Personal Use Only — Non-Commercial.**
+
+- **Allowed:** Viewing, downloading, compiling, modifying, and running LoomVoice **locally for personal, non-commercial use**, as well as submitting contributions (Issues/PRs) to this repository.
+- **Not allowed:** Any commercial use, selling/reselling/sublicensing, bundling in paid products, or hosting/offering LoomVoice (original or modified) as a service to third parties (SaaS, managed service, API, client deliverable, etc.) without prior written permission.
+
+See the full terms in [LICENSE](./LICENSE).

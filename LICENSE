@@ -1,0 +1,46 @@
+LoomVoice Personal Use License (Non-Commercial)
+
+Copyright (c) 2026 Floogic (adriamarti). All rights reserved.
+
+This license applies to all source code, binaries, native audio components,
+assets, documentation, and other materials in this repository (collectively,
+the "Software").
+
+1. Permitted Use (Personal & Local Only)
+   You are granted a limited, non-exclusive, non-transferable, revocable
+   license to view, download, compile, modify, and run the Software locally
+   solely for your own personal, non-commercial use.
+
+   You may also fork this repository and submit contributions (such as issues
+   and pull requests) back to the official LoomVoice repository.
+
+2. Prohibited Uses (No Commercial Use or Third-Party Services)
+   Without prior written permission from the copyright holder, you may NOT:
+   - Use the Software, in whole or in part, for any commercial purpose or to
+     generate direct or indirect revenue.
+   - Sell, resell, rent, lease, lend, sublicense, or otherwise distribute the
+     Software or any derivative work for compensation or as part of a paid
+     product, bundle, or subscription.
+   - Host, deploy, operate, or offer the Software (original or modified) as a
+     service to third parties, including but not limited to SaaS, hosted apps,
+     APIs, cloud services, managed services, or client deliverables.
+   - Remove, obscure, or alter any copyright notices or this license notice.
+
+3. Contributions
+   By submitting a pull request or other contribution to this repository, you
+   agree that your contribution is licensed under the same terms as this
+   license and may be included and maintained by the repository owner.
+
+4. Commercial Licensing
+   If you are interested in commercial use, redistribution, or offering
+   LoomVoice as a service, you must obtain a separate written license from the
+   copyright holder (Floogic / @adriamarti).
+
+5. No Warranty & Limitation of Liability
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL
+   THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING
+   FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.
